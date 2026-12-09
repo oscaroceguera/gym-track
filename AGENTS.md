@@ -10,7 +10,9 @@ Mobile-first PWA for tracking strength and cardio workouts, basic nutrition and 
 - Supabase: Postgres + Auth (email/password) via `@supabase/ssr`
 - Prisma ORM for all app data access (connects to Supabase Postgres)
 - Tailwind CSS v4 + shadcn/ui (prefer a shadcn component over custom UI)
+- Zod for input validation at Server Actions / route handlers
 - Recharts for charts
+- Vitest for logic tests (PRs, volume, offline sync); deploy on Vercel
 - PWA: `app/manifest.ts` + service worker; IndexedDB for offline workout logging
 - Package manager: **pnpm** (Node version in `.nvmrc`). Never use npm/yarn.
 
