@@ -11,11 +11,11 @@ Cada fase es pequeña y entregable por sí sola. `feature-spec` toma la primera 
 
 ## Phase 1: Modelo de datos
 
-- [ ] Conectar Prisma a Supabase Postgres (URL pooled + direct)
-- [ ] `schema.prisma`: User, Exercise, WorkoutTemplate, WorkoutSession, Set, CardioSession, WeightLog, NutritionLog (con campo de visibilidad para compartir plantillas)
-- [ ] Primera migración
-- [ ] Políticas RLS en Supabase
-- [ ] Módulo de datos server-only
+- [x] Conectar Prisma a Supabase Postgres (URL pooled + direct)
+- [x] `schema.prisma`: User, Exercise, WorkoutTemplate, WorkoutSession, Set, CardioSession, WeightLog, NutritionLog (con campo de visibilidad para compartir plantillas)
+- [x] Primera migración
+- [x] Políticas RLS en Supabase
+- [x] Módulo de datos server-only
 
 ## Phase 2: Autenticación
 

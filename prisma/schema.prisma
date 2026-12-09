@@ -1,0 +1,179 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MuscleGroup {
+  CHEST
+  BACK
+  SHOULDERS
+  BICEPS
+  TRICEPS
+  FOREARMS
+  QUADS
+  HAMSTRINGS
+  GLUTES
+  CALVES
+  CORE
+  FULL_BODY
+  OTHER
+}
+
+enum CardioType {
+  RUN
+  BIKE
+  ROW
+  ELLIPTICAL
+  STAIRS
+  SWIM
+  WALK
+  OTHER
+}
+
+enum Visibility {
+  PRIVATE
+  PUBLIC
+}
+
+/// id is the Supabase Auth user id (auth.users.id); rows are created on sign-up (Phase 2).
+model User {
+  id        String   @id @db.Uuid
+  email     String   @unique
+  createdAt DateTime @default(now())
+
+  exercises      Exercise[]
+  templates      WorkoutTemplate[]
+  sessions       WorkoutSession[]
+  sets           Set[]
+  cardioSessions CardioSession[]
+  weightLogs     WeightLog[]
+  nutritionLogs  NutritionLog[]
+}
+
+/// userId null = base catalog exercise shared by everyone.
+model Exercise {
+  id          String      @id @default(uuid()) @db.Uuid
+  userId      String?     @db.Uuid
+  name        String
+  muscleGroup MuscleGroup
+  createdAt   DateTime    @default(now())
+
+  user              User?              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  templateExercises TemplateExercise[]
+  sets              Set[]
+
+  @@unique([userId, name])
+}
+
+model WorkoutTemplate {
+  id         String     @id @default(uuid()) @db.Uuid
+  userId     String     @db.Uuid
+  name       String
+  /// 0 = Sunday … 6 = Saturday
+  daysOfWeek Int[]
+  visibility Visibility @default(PRIVATE)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercises TemplateExercise[]
+  sessions  WorkoutSession[]
+
+  @@index([userId])
+}
+
+model TemplateExercise {
+  id         String @id @default(uuid()) @db.Uuid
+  templateId String @db.Uuid
+  exerciseId String @db.Uuid
+  position   Int
+
+  template WorkoutTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  exercise Exercise        @relation(fields: [exerciseId], references: [id], onDelete: NoAction)
+
+  @@unique([templateId, position])
+}
+
+model WorkoutSession {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  templateId String?   @db.Uuid
+  startedAt  DateTime  @default(now())
+  endedAt    DateTime?
+  notes      String?
+
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template       WorkoutTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  sets           Set[]
+  cardioSessions CardioSession[]
+
+  @@index([userId, startedAt])
+}
+
+/// id may be generated on the client so offline replays are idempotent (Phase 12).
+model Set {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  sessionId  String   @db.Uuid
+  exerciseId String   @db.Uuid
+  position   Int
+  weightKg   Decimal  @db.Decimal(6, 2)
+  reps       Int
+  rpe        Decimal? @db.Decimal(3, 1)
+  rir        Int?
+  notes      String?
+  createdAt  DateTime @default(now())
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session  WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exercise Exercise       @relation(fields: [exerciseId], references: [id], onDelete: NoAction)
+
+  @@index([sessionId])
+  @@index([userId, exerciseId])
+}
+
+/// sessionId null = standalone cardio, outside a workout.
+model CardioSession {
+  id          String     @id @default(uuid()) @db.Uuid
+  userId      String     @db.Uuid
+  sessionId   String?    @db.Uuid
+  type        CardioType
+  durationSec Int
+  distanceKm  Decimal?   @db.Decimal(6, 2)
+  calories    Int?
+  performedAt DateTime   @default(now())
+
+  user    User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session WorkoutSession? @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([userId, performedAt])
+}
+
+model WeightLog {
+  id       String   @id @default(uuid()) @db.Uuid
+  userId   String   @db.Uuid
+  date     DateTime @db.Date
+  weightKg Decimal  @db.Decimal(5, 2)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
+
+model NutritionLog {
+  id       String   @id @default(uuid()) @db.Uuid
+  userId   String   @db.Uuid
+  date     DateTime @db.Date
+  calories Int
+  proteinG Int
+  carbsG   Int?
+  fatG     Int?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
