@@ -1,0 +1,75 @@
+{
+  "skills": {
+    "harness-recipe": {
+      "commit": "b58d0193143d74cfea00bee7fb5b961cab9fc3d3",
+      "computedHash": "5e4560beb958c6c5b53f6a55c930d2dd4774554a9a90d45ac77e587feb647dc1",
+      "skillPath": "skills/harness-recipe/SKILL.md",
+      "source": "oscaroceguera/harness-recipe",
+      "sourceType": "github"
+    },
+    "nextjs-developer": {
+      "commit": "a9c76ea7dd65cf16ab1f035273a96baecd784a32",
+      "computedHash": "732d79148fea92c7b849a5f14bb088b9dbefbba2f50c7ea5ce77f63f93346632",
+      "skillPath": "plugin/skills/nextjs-developer/SKILL.md",
+      "source": "Jeffallan/claude-skills",
+      "sourceType": "github"
+    },
+    "pwa-development": {
+      "commit": "cba90c4cc94e40a21102a95ef1a2121f5845868e",
+      "computedHash": "dfff1cfb9ced1ba365ac56c65d52eac9aed14783674e76374da3751d6ac8c251",
+      "skillPath": "skills/pwa-development/SKILL.md",
+      "source": "alinaqi/maggy",
+      "sourceType": "github"
+    },
+    "recharts": {
+      "commit": "2737eadc3b88390775e71b4e0e4c5e1571607409",
+      "computedHash": "a2c9d5fd941c2fb7596dd1b2ad1e9eb000b2a2efdc57539990ad56ba580550a6",
+      "skillPath": "skills/recharts/SKILL.md",
+      "source": "andy-spike/skills",
+      "sourceType": "github"
+    },
+    "service-worker": {
+      "commit": "85e3a3919d9e0ec7f7302a5143ec4b3e66f5f6ad",
+      "computedHash": "ccfb55e694bd89dd3d3fe560433b8f65794890c367fd541cfb4a0b590d2fd251",
+      "skillPath": "skills/service-worker/SKILL.md",
+      "source": "oakoss/agent-skills",
+      "sourceType": "github"
+    },
+    "shadcn-ui": {
+      "commit": "7a82e1be1659aa5c1f3d99fdb5b4b34f4664e71a",
+      "computedHash": "d597f6e221bfc324a8d18068525b715139c16efc58298bb99f47dfc8748fcf0b",
+      "skillPath": "plugins/stitch-build/skills/shadcn-ui/SKILL.md",
+      "source": "google-labs-code/stitch-skills",
+      "sourceType": "github"
+    },
+    "supabase": {
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "computedHash": "2fbff32fd63b7d31585cacf0ed43e5bf8d05dd20d6c0c751d256cb967a00eec1",
+      "skillPath": "skills/supabase/SKILL.md",
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
+    },
+    "tailwind-design-system": {
+      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
+      "computedHash": "c807f0c9619e8c389879f55846c2e395956f1073ab6d01a93fbb30b340015ab1",
+      "skillPath": "plugins/frontend-mobile-development/skills/tailwind-design-system/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "tanstack-query": {
+      "commit": "6f5521ecbdfbfa3d54d335eba6c8b4df0b804c03",
+      "computedHash": "b27696896a18acff7cb9099d753effb74bdf4b4339881f941fea4cca56abb1fa",
+      "skillPath": "plugins/tanstack-query/skills/tanstack-query/SKILL.md",
+      "source": "tanstack-skills/tanstack-skills",
+      "sourceType": "github"
+    },
+    "typescript-advanced-types": {
+      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
+      "computedHash": "34c5b3863fde1fc85981ac583ecaf0140471b374d0b7002ac5bc0bea2cf38b24",
+      "skillPath": "plugins/javascript-typescript/skills/typescript-advanced-types/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
