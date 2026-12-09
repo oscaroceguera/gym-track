@@ -42,6 +42,8 @@ Prisma 7: config in `prisma.config.ts` (CLI uses `DIRECT_URL`), schema in `prism
 
 Exercise catalog: shared rows (`userId` null) are seeded by SQL migrations (`*_seed_exercises`); add catalog exercises with a new migration. Their name uniqueness relies on the partial index `Exercise_catalog_name_key` (`WHERE "userId" IS NULL`), which lives only in SQL: Prisma can't express it and `migrate diff` ignores it.
 
+One active workout per user: the partial unique index `WorkoutSession_active_key` on (`userId`) `WHERE "endedAt" IS NULL` (migration `*_session_exercises`) is also SQL-only; `startSession` relies on it to resolve concurrent starts.
+
 Commits follow Conventional Commits (enforced by commitlint in `.githooks/commit-msg`).
 
 Run verbose work (full build, whole test suite, wide searches) in a subagent and bring back only the result.
@@ -74,7 +76,7 @@ Run verbose work (full build, whole test suite, wide searches) in a subagent and
 ## Domain glossary
 
 - **WorkoutTemplate** — a routine: days of the week + ordered exercises. Can later be shared between users (keep a visibility field ready).
-- **WorkoutSession** — one actual workout, started from a template or from scratch.
+- **WorkoutSession** — one actual workout, started from a template or from scratch. Its exercises (in order, even before they have sets) live in **SessionExercise**, copied from the template on start; at most one session per user is active (`endedAt` null).
 - **Set** — one strength set: exercise, weight, reps, optional RPE/RIR, notes.
 - **CardioSession** — type, duration, optional distance and calories.
 - **PR** — personal record, detected automatically when a set beats the user's previous best for that exercise.
