@@ -1,3 +1,70 @@
+# GymTrack — Agent Guide
+
+Mobile-first PWA for tracking strength and cardio workouts, basic nutrition and body weight. Multi-user: every person has an account and sees only their own data. Primary use: one hand, on a phone, mid-workout at the gym.
+
+> Status: early scaffold (Create Next App). Most of what is described below is the **target** architecture; build it phase by phase from `specs/roadmap.md`. If code and this file disagree, trust the code and update this file.
+
+## Stack (fixed — do not swap without asking)
+
+- Next.js 16 App Router + TypeScript (strict), React 19
+- Supabase: Postgres + Auth (email/password) via `@supabase/ssr`
+- Prisma ORM for all app data access (connects to Supabase Postgres)
+- Tailwind CSS v4 + shadcn/ui (prefer a shadcn component over custom UI)
+- Recharts for charts
+- PWA: `app/manifest.ts` + service worker; IndexedDB for offline workout logging
+- Package manager: **pnpm** (Node version in `.nvmrc`). Never use npm/yarn.
+
+New dependencies beyond this list need user approval.
+
+## Commands
+
+```bash
+pnpm dev          # dev server
+pnpm build        # production build (also type-checks)
+pnpm lint         # eslint
+```
+
+Add Prisma/test scripts to `package.json` when they are introduced, and list them here.
+
+## Workflow: spec-driven, one phase at a time
+
+1. `specs/mission.md`, `specs/tech-stack.md`, `specs/roadmap.md` are the source of truth (created by the `sdd-constitution` skill).
+2. Each roadmap phase starts with the `feature-spec` skill: branch `phase-N-<name>` + `specs/YYYY-MM-DD-<feature>/` with `requirements.md`, `plan.md`, `validation.md`.
+3. Implement only the current phase. Do not build features from later phases "while you're there".
+4. A phase is done when everything in its `validation.md` passes; then tick its items in `roadmap.md`.
+
+## Architecture rules
+
+- **Server first.** Server Components by default; `"use client"` only for interactivity (forms, timers, charts, offline queue).
+- **Mutations** go through Server Actions (or route handlers when the service worker/offline sync needs an HTTP endpoint). Validate every input at that boundary.
+- **Auth:** read the user on the server with the Supabase server client (`getClaims()`/`getUser()`, never trust `getSession()` on the server). Route protection lives in `proxy.ts` (Next 16 renamed `middleware`), and every protected page/action re-checks the user — the proxy is not the only guard.
+- **Ownership:** every user-owned table has `userId`. Every Prisma query filters by the authenticated user's id; never accept `userId` from the client. Enable Supabase RLS as defense in depth, but do not rely on it for Prisma queries (Prisma connects as a privileged role).
+- **Data layer:** keep Prisma calls in a server-only data module (e.g. `lib/data/*`, importing `server-only`), not inside components.
+- **Secrets:** `SUPABASE_SERVICE_ROLE_KEY` and `DATABASE_URL` are server-only. Only `NEXT_PUBLIC_*` vars may reach the client. Never commit `.env*` files (keep `.env.example` updated).
+- **Offline:** workouts logged offline are queued in IndexedDB with a client-generated id (idempotent sync) and synced when back online. Server must accept replays without duplicating sets.
+
+## UI rules
+
+- Mobile-first; design at ~375px width first.
+- Large touch targets (min 44px, prefer 48px+) and primary actions within thumb reach (bottom of screen).
+- Dark mode supported everywhere (shadcn theme tokens, no hard-coded colors).
+- Logging a set must take the fewest taps possible: prefill from the previous set.
+- UI copy in Spanish.
+
+## Domain glossary
+
+- **WorkoutTemplate** — a routine: days of the week + ordered exercises. Can later be shared between users (keep a visibility field ready).
+- **WorkoutSession** — one actual workout, started from a template or from scratch.
+- **Set** — one strength set: exercise, weight, reps, optional RPE/RIR, notes.
+- **CardioSession** — type, duration, optional distance and calories.
+- **PR** — personal record, detected automatically when a set beats the user's previous best for that exercise.
+- **WeightLog / NutritionLog** — daily body weight; daily calories + protein (carbs/fat optional).
+
+## Where to look
+
+- Next.js docs for this exact version: `node_modules/next/dist/docs/` (see `app/guides/progressive-web-apps.md`, `app/guides/offline-support.md`, `app/guides/authentication.md`, `app/api-reference/file-conventions/proxy.md`).
+- Project skills in `.agents/skills/` (symlinked into `.claude/skills/`): `supabase`, `shadcn-ui`, `recharts`, `service-worker`, `pwa-development`, `nextjs-developer`, `tailwind-design-system`, `sdd-constitution`, `feature-spec`. Load the matching skill before working in its area.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
