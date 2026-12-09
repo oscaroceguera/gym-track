@@ -18,12 +18,19 @@ type Props = {
   exercises: ExerciseItem[];
   /** When given, each exercise is a button that picks it (Rutinas, Entreno). */
   onSelect?: (exercise: ExerciseItem) => void;
+  /** Exercises to leave out, e.g. those already in a routine. */
+  excludeIds?: string[];
 };
 
 const chip =
   "inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
 
-export function ExercisePicker({ exercises, onSelect }: Props) {
+export function ExercisePicker({
+  exercises: all,
+  onSelect,
+  excludeIds = [],
+}: Props) {
+  const exercises = all.filter((e) => !excludeIds.includes(e.id));
   const [query, setQuery] = useState("");
   const [muscleGroup, setMuscleGroup] = useState<MuscleGroup>();
   // Only offer the groups that have exercises.

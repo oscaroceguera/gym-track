@@ -15,6 +15,14 @@ export async function listExercises(userId: string): Promise<ExerciseItem[]> {
   }));
 }
 
+/** True if every id is a catalog exercise or one of the user's own. */
+export async function areExercisesVisible(userId: string, ids: string[]) {
+  const count = await db.exercise.count({
+    where: { id: { in: ids }, OR: [{ userId: null }, { userId }] },
+  });
+  return count === new Set(ids).size;
+}
+
 export async function createExercise(userId: string, input: ExerciseInput) {
   await db.exercise.create({ data: { ...input, userId } });
 }
