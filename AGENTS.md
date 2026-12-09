@@ -40,6 +40,8 @@ pnpm db:studio    # prisma studio
 
 Prisma 7: config in `prisma.config.ts` (CLI uses `DIRECT_URL`), schema in `prisma/schema.prisma`, client generated into `lib/generated/prisma` (gitignored), app client in `lib/data/db.ts` (`DATABASE_URL`, transaction pooler). Migrations must not reference Supabase's `auth` schema (the shadow DB lacks it) and must not create or alter schemas: the `prisma` role cannot, so delete the `CREATE SCHEMA` line `prisma migrate diff` emits.
 
+Exercise catalog: shared rows (`userId` null) are seeded by SQL migrations (`*_seed_exercises`); add catalog exercises with a new migration. Their name uniqueness relies on the partial index `Exercise_catalog_name_key` (`WHERE "userId" IS NULL`), which lives only in SQL: Prisma can't express it and `migrate diff` ignores it.
+
 Commits follow Conventional Commits (enforced by commitlint in `.githooks/commit-msg`).
 
 Run verbose work (full build, whole test suite, wide searches) in a subagent and bring back only the result.

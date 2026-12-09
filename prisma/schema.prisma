@@ -54,7 +54,9 @@ model User {
   nutritionLogs  NutritionLog[]
 }
 
-/// userId null = base catalog exercise shared by everyone.
+/// userId null = base catalog exercise shared by everyone, seeded by migration
+/// 20261208130000_seed_exercises, which also adds the partial unique index
+/// "Exercise_catalog_name_key" on (name) WHERE userId IS NULL (not expressible in Prisma).
 model Exercise {
   id          String      @id @default(uuid()) @db.Uuid
   userId      String?     @db.Uuid
