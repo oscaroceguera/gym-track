@@ -13,7 +13,8 @@
     "format:check": "prettier --check .",
     "format:file": "prettier --write",
     "lint:file": "eslint --max-warnings 0",
-    "dupes": "jscpd app --ignore \"**/*.spec.*\" --threshold 0 --reporters console"
+    "dupes": "jscpd app --ignore \"**/*.spec.*\" --threshold 0 --reporters console",
+    "check": ".claude/hooks/check-all.sh --force"
   },
   "dependencies": {
     "next": "16.5.1",
