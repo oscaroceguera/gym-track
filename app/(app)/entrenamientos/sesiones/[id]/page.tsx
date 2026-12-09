@@ -15,8 +15,8 @@ async function ActiveSession({ params }: { params: Promise<{ id: string }> }) {
     listExercises(user.id),
   ]);
   if (!session) notFound();
-  // Finished workouts are read-only; their detail comes with the history (Phase 7).
-  if (session === "ended") redirect("/entrenamientos");
+  // Finished workouts are read-only: show them in the history.
+  if (session === "ended") redirect(`/entrenamientos/historial/${id}`);
 
   return (
     <>

@@ -50,9 +50,9 @@ Cada fase es pequeña y entregable por sí sola. `feature-spec` toma la primera 
 
 ## Phase 7: Historial y PRs
 
-- [ ] Historial de entrenamientos con detalle
-- [ ] Detección automática de PRs (con tests)
-- [ ] Mostrar PRs en el entreno y en el historial
+- [x] Historial de entrenamientos con detalle
+- [x] Detección automática de PRs (con tests)
+- [x] Mostrar PRs en el entreno y en el historial
 
 ## Phase 8: Peso corporal
 

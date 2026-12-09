@@ -133,6 +133,13 @@ export default function EntrenamientosPage() {
         <RecentCardio />
       </Suspense>
       <Link
+        href="/entrenamientos/historial"
+        className={cn(card, "font-medium")}
+      >
+        Historial
+        <ChevronRight aria-hidden className="size-5 text-muted-foreground" />
+      </Link>
+      <Link
         href="/entrenamientos/ejercicios"
         className={cn(card, "font-medium")}
       >

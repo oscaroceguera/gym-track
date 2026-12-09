@@ -15,3 +15,10 @@ Ya probado: id inventado → 404; sesión finalizada → `/entrenamientos`.
 - [ ] Descartar un entreno con cardio borra también ese cardio (lo garantiza el FK `ON DELETE CASCADE`, pero no se revisó en la base)
 - [ ] Abrir `/entrenamientos/cardio/<id>` de **otro usuario** → 404 (necesita una segunda cuenta)
 - [ ] Sin sesión, `/entrenamientos/cardio/nuevo` → `/login` (navegador sin sesión)
+
+## Phase 7 — Historial y PRs
+
+- [ ] Abrir `/entrenamientos/historial/<id>` de **otro usuario** → 404 (necesita una segunda cuenta)
+- [ ] Sin sesión, `/entrenamientos/historial` → `/login` (navegador sin sesión)
+- [ ] Paginación con más de 20 elementos reales (se probó con tamaño de página 2)
+- [ ] Al agregar un ejercicio, un tap mientras la hoja todavía se está abriendo agregó un ejercicio distinto (visto con Playwright); revisar en el celular
