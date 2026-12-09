@@ -25,6 +25,8 @@ pnpm dev                     # http://localhost:3000
 2. En el SQL editor crea el rol `prisma` con el SQL del paso 1 de la [guía de Prisma de Supabase](https://supabase.com/docs/guides/database/prisma) (usa una contraseña fuerte).
 3. En **Connect**, copia las URLs del pooler a `.env.local` cambiando el usuario por `prisma.<project-ref>`: Transaction pooler (6543) en `DATABASE_URL` y Session pooler (5432) en `DIRECT_URL`.
 
+Si Prisma falla con `P1000` (autenticación), revisa que el usuario de **ambas** URLs sea `prisma.<project-ref>`: el mensaje de error muestra el usuario sin el sufijo `.<project-ref>`.
+
 RLS está activo sin políticas en todas las tablas: la Data API de Supabase no expone datos. La app accede solo con Prisma y filtra cada consulta por el usuario.
 
 `pnpm install` también configura los git hooks (`.githooks/`): los commits siguen [Conventional Commits](https://www.conventionalcommits.org).
