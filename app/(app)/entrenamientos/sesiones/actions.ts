@@ -113,8 +113,10 @@ export async function finishSessionAction(id: string): Promise<FinishState> {
   const result = parsed.success
     ? await finishSession(user.id, parsed.data)
     : "not-found";
-  if (result === "no-sets") {
-    return { error: "Registra al menos un set o descarta el entreno." };
+  if (result === "empty") {
+    return {
+      error: "Registra al menos un set o cardio, o descarta el entreno.",
+    };
   }
   if (result === "not-found") return { error: NOT_FOUND };
   redirect(LIST);

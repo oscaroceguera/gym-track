@@ -45,8 +45,8 @@ Cada fase es pequeña y entregable por sí sola. `feature-spec` toma la primera 
 
 ## Phase 6: Cardio
 
-- [ ] Registrar sesión de cardio (tipo, duración, distancia y calorías opcionales)
-- [ ] Cardio dentro de un entreno o independiente
+- [x] Registrar sesión de cardio (tipo, duración, distancia y calorías opcionales)
+- [x] Cardio dentro de un entreno o independiente
 
 ## Phase 7: Historial y PRs
 
