@@ -27,6 +27,14 @@ pnpm dev                     # http://localhost:3000
 
 Si Prisma falla con `P1000` (autenticación), revisa que el usuario de **ambas** URLs sea `prisma.<project-ref>`: el mensaje de error muestra el usuario sin el sufijo `.<project-ref>`.
 
+### Autenticación (Supabase Auth)
+
+1. En **Connect → API keys**, copia la Project URL y la publishable key (`sb_publishable_...`) a `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+2. En **Authentication → URL Configuration**: Site URL `http://localhost:3000` (en producción, la URL de Vercel) y en Redirect URLs agrega `http://localhost:3000/auth/confirm` (y la de producción).
+3. Deja activo **Confirm email** en la configuración del proveedor Email (sección Authentication). El correo por defecto ya funciona; no hace falta editar la plantilla.
+
+El SMTP por defecto de Supabase envía pocos correos por hora: si el registro falla por límite, espera o configura un SMTP propio.
+
 RLS está activo sin políticas en todas las tablas: la Data API de Supabase no expone datos. La app accede solo con Prisma y filtra cada consulta por el usuario.
 
 `pnpm install` también configura los git hooks (`.githooks/`): los commits siguen [Conventional Commits](https://www.conventionalcommits.org).
