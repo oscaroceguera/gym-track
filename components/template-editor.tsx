@@ -6,7 +6,7 @@ import {
   saveTemplateAction,
   type TemplateFormState,
 } from "@/app/(app)/entrenamientos/rutinas/actions";
-import { ExercisePicker } from "@/components/exercise-picker";
+import { ExercisePickerSheet } from "@/components/exercise-picker-sheet";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -17,12 +17,6 @@ import {
   FieldSet,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
 import { muscleGroupLabels } from "@/lib/exercises/muscle-groups";
 import type { ExerciseItem } from "@/lib/exercises/search";
 import { weekDays } from "@/lib/templates/days";
@@ -188,24 +182,16 @@ export function TemplateEditor({ exercises, template }: Props) {
         {pending ? "Guardando…" : "Guardar"}
       </Button>
 
-      <Sheet open={pickerOpen} onOpenChange={setPickerOpen}>
-        <SheetContent
-          side="bottom"
-          className="mx-auto max-h-[85dvh] max-w-md overflow-y-auto rounded-t-xl px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]"
-        >
-          <SheetHeader className="px-0">
-            <SheetTitle>Agregar ejercicio</SheetTitle>
-          </SheetHeader>
-          <ExercisePicker
-            exercises={exercises}
-            excludeIds={items.map((item) => item.id)}
-            onSelect={(exercise) => {
-              setItems((current) => [...current, exercise]);
-              setPickerOpen(false);
-            }}
-          />
-        </SheetContent>
-      </Sheet>
+      <ExercisePickerSheet
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        exercises={exercises}
+        excludeIds={items.map((item) => item.id)}
+        onSelect={(exercise) => {
+          setItems((current) => [...current, exercise]);
+          setPickerOpen(false);
+        }}
+      />
     </form>
   );
 }

@@ -38,10 +38,10 @@ Cada fase es pequeña y entregable por sí sola. `feature-spec` toma la primera 
 
 ## Phase 5: Entrenamiento de pesas
 
-- [ ] Iniciar entreno desde una rutina o desde cero
-- [ ] Registrar sets (peso, reps, RPE/RIR opcional, notas) prellenados con el set anterior
-- [ ] Agregar/quitar ejercicios durante el entreno
-- [ ] Finalizar entreno
+- [x] Iniciar entreno desde una rutina o desde cero
+- [x] Registrar sets (peso, reps, RPE/RIR opcional, notas) prellenados con el set anterior
+- [x] Agregar/quitar ejercicios durante el entreno
+- [x] Finalizar entreno
 
 ## Phase 6: Cardio
 

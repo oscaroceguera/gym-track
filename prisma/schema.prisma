@@ -66,6 +66,7 @@ model Exercise {
 
   user              User?              @relation(fields: [userId], references: [id], onDelete: Cascade)
   templateExercises TemplateExercise[]
+  sessionExercises  SessionExercise[]
   sets              Set[]
 
   @@unique([userId, name])
@@ -108,12 +109,27 @@ model WorkoutSession {
   endedAt    DateTime?
   notes      String?
 
-  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  template       WorkoutTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template       WorkoutTemplate?  @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  exercises      SessionExercise[]
   sets           Set[]
   cardioSessions CardioSession[]
 
   @@index([userId, startedAt])
+}
+
+/// The exercises of a workout, in order, even before they have sets (copied from the routine on start).
+model SessionExercise {
+  id         String @id @default(uuid()) @db.Uuid
+  sessionId  String @db.Uuid
+  exerciseId String @db.Uuid
+  position   Int
+
+  session  WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exercise Exercise       @relation(fields: [exerciseId], references: [id], onDelete: NoAction)
+
+  @@unique([sessionId, exerciseId])
+  @@index([sessionId, position])
 }
 
 /// id may be generated on the client so offline replays are idempotent (Phase 12).
