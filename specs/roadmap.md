@@ -26,9 +26,9 @@ Cada fase es pequeña y entregable por sí sola. `feature-spec` toma la primera 
 
 ## Phase 3: Ejercicios
 
-- [ ] Catálogo base de ejercicios (seed) con grupo muscular
-- [ ] Crear ejercicios propios
-- [ ] Buscador/selector de ejercicios
+- [x] Catálogo base de ejercicios (seed) con grupo muscular
+- [x] Crear ejercicios propios
+- [x] Buscador/selector de ejercicios
 
 ## Phase 4: Rutinas
 
