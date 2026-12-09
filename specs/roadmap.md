@@ -19,10 +19,10 @@ Cada fase es pequeña y entregable por sí sola. `feature-spec` toma la primera 
 
 ## Phase 2: Autenticación
 
-- [ ] Clientes de Supabase (server/browser) con `@supabase/ssr`
-- [ ] Registro, login y logout con email/password
-- [ ] Protección de rutas en `proxy.ts`
-- [ ] Sincronizar el usuario de Supabase Auth con la tabla User
+- [x] Clientes de Supabase (server/browser) con `@supabase/ssr`
+- [x] Registro, login y logout con email/password
+- [x] Protección de rutas en `proxy.ts`
+- [x] Sincronizar el usuario de Supabase Auth con la tabla User
 
 ## Phase 3: Ejercicios
 
