@@ -13,6 +13,7 @@ Mobile-first PWA for tracking strength and cardio workouts, basic nutrition and 
 - Zod for input validation at Server Actions / route handlers
 - Recharts for charts
 - Vitest for logic tests (PRs, volume, offline sync); deploy on Vercel
+- Tooling: Prettier (format), jscpd (duplicate check)
 - PWA: `app/manifest.ts` + service worker; IndexedDB for offline workout logging
 - Package manager: **pnpm** (Node version in `.nvmrc`). Never use npm/yarn.
 
@@ -24,9 +25,17 @@ New dependencies beyond this list need user approval.
 pnpm dev          # dev server
 pnpm build        # production build (also type-checks)
 pnpm lint         # eslint
+pnpm typecheck    # next typegen + tsc --noEmit (faster than build)
+pnpm test         # vitest run (unit tests: *.spec.ts next to the code)
+pnpm format       # prettier --write . (format:check to verify)
+pnpm dupes        # jscpd duplicate-code check
 ```
 
-Add Prisma/test scripts to `package.json` when they are introduced, and list them here.
+Add Prisma scripts to `package.json` when they are introduced, and list them here.
+
+Commits follow Conventional Commits (enforced by commitlint in `.githooks/commit-msg`).
+
+Run verbose work (full build, whole test suite, wide searches) in a subagent and bring back only the result.
 
 ## Workflow: spec-driven, one phase at a time
 
@@ -65,7 +74,8 @@ Add Prisma/test scripts to `package.json` when they are introduced, and list the
 ## Where to look
 
 - Next.js docs for this exact version: `node_modules/next/dist/docs/` (see `app/guides/progressive-web-apps.md`, `app/guides/offline-support.md`, `app/guides/authentication.md`, `app/api-reference/file-conventions/proxy.md`).
-- Project skills in `.agents/skills/` (symlinked into `.claude/skills/`): `supabase`, `shadcn-ui`, `recharts`, `service-worker`, `pwa-development`, `nextjs-developer`, `tailwind-design-system`, `sdd-constitution`, `feature-spec`. Load the matching skill before working in its area.
+- Project skills in `.agents/skills/` (symlinked into `.claude/skills/`): `supabase`, `shadcn-ui`, `recharts`, `service-worker`, `pwa-development`, `nextjs-developer`, `tailwind-design-system`, `sdd-constitution`, `feature-spec`, `improve-harness` (harness fixes after a phase). Load the matching skill before working in its area.
+- Path-scoped rules: `.claude/rules/tests.md` ↔ `.cursor/rules/tests.mdc` (test conventions).
 
 <!-- BEGIN:nextjs-agent-rules -->
 
