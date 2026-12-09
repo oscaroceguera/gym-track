@@ -9,7 +9,7 @@ Incluye:
 - En el editor: agregar ejercicios con el `ExercisePicker` (Phase 3) dentro de una hoja inferior, reordenar con botones subir/bajar y quitar con ✕.
 - Eliminar rutina desde la pantalla de edición, con confirmación en un diálogo.
 
-No incluye: series/reps objetivo, notas por ejercicio, duplicar rutina, iniciar un entreno (Phase 5), compartir (Phase 14; `visibility` queda en `PRIVATE`), arrastrar para reordenar.
+No incluye: series/reps objetivo, notas por ejercicio, duplicar rutina, iniciar un entreno (Phase 5), compartir (Phase 13; `visibility` queda en `PRIVATE`), arrastrar para reordenar.
 
 ### Datos
 

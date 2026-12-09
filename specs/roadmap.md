@@ -54,13 +54,10 @@ Cada fase es pequeña y entregable por sí sola. `feature-spec` toma la primera 
 - [x] Detección automática de PRs (con tests)
 - [x] Mostrar PRs en el entreno y en el historial
 
-## Phase 8: Peso corporal
+## Phase 8: Peso corporal y nutrición
 
 - [ ] Registrar peso (fecha + peso)
 - [ ] Gráfica de evolución del peso
-
-## Phase 9: Nutrición
-
 - [ ] Registro diario de calorías y proteína
 - [ ] Carbohidratos y grasas opcionales
 - [ ] Resumen del día
@@ -82,12 +79,9 @@ Cada fase es pequeña y entregable por sí sola. `feature-spec` toma la primera 
 - [ ] Sincronización idempotente al recuperar conexión (ids generados en cliente, con tests)
 - [ ] Indicador de estado offline/pendiente de sincronizar
 
-## Phase 13: Exportar datos
+## Phase 13: Exportar datos y compartir rutinas
 
 - [ ] Exportar todos los datos del usuario en JSON
 - [ ] Exportar en CSV
-
-## Phase 14: Compartir rutinas (opcional)
-
-- [ ] Hacer pública una rutina / compartir por enlace
-- [ ] Copiar una rutina compartida a mi cuenta
+- [ ] Hacer pública una rutina / compartir por enlace (opcional)
+- [ ] Copiar una rutina compartida a mi cuenta (opcional)
