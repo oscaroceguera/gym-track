@@ -8,7 +8,7 @@ import { areExercisesVisible } from "@/lib/data/exercises";
 import {
   addSessionExercise,
   deleteSet,
-  discardSession,
+  deleteSession,
   finishSession,
   removeSessionExercise,
   saveSet,
@@ -122,9 +122,13 @@ export async function finishSessionAction(id: string): Promise<FinishState> {
   redirect(LIST);
 }
 
-export async function discardSessionAction(id: string) {
+/** Discards the active workout (back to the list) or deletes a finished one (back to the history). */
+export async function deleteSessionAction(
+  id: string,
+  from: "workout" | "history",
+) {
   const user = await requireUser();
   const parsed = uuid.safeParse(id);
-  if (parsed.success) await discardSession(user.id, parsed.data);
-  redirect(LIST);
+  if (parsed.success) await deleteSession(user.id, parsed.data);
+  redirect(from === "history" ? `${LIST}/historial` : LIST);
 }

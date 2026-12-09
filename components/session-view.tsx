@@ -4,7 +4,7 @@ import { HeartPulse, Plus, X } from "lucide-react";
 import { useActionState, useState, useTransition } from "react";
 import {
   addExerciseAction,
-  discardSessionAction,
+  deleteSessionAction,
   finishSessionAction,
   removeExerciseAction,
   type FinishState,
@@ -14,6 +14,7 @@ import { CardioForm } from "@/components/cardio-form";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ExercisePickerSheet } from "@/components/exercise-picker-sheet";
 import { SetForm } from "@/components/set-form";
+import { SetSummary } from "@/components/set-summary";
 import { Button } from "@/components/ui/button";
 import { formatCardio } from "@/lib/cardio/format";
 import type { CardioItem } from "@/lib/data/cardio";
@@ -131,24 +132,14 @@ export function SessionView({ session, exercises }: Props) {
                           <button
                             type="button"
                             aria-pressed={set.id === editingSetId}
-                            aria-label={`Editar set ${index + 1}: ${formatSet(set)}`}
+                            aria-label={`Editar set ${index + 1}: ${formatSet(set)}${set.pr ? ", récord personal" : ""}`}
                             onClick={() => setEditingSetId(set.id)}
                             className={cn(
                               "flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
                               set.id === editingSetId && "bg-muted",
                             )}
                           >
-                            <span className="w-5 text-sm text-muted-foreground">
-                              {index + 1}
-                            </span>
-                            <span>
-                              <span className="block">{formatSet(set)}</span>
-                              {set.notes && (
-                                <span className="block text-xs text-muted-foreground">
-                                  {set.notes}
-                                </span>
-                              )}
-                            </span>
+                            <SetSummary set={set} index={index} />
                           </button>
                         </li>
                       ))}
@@ -225,7 +216,7 @@ export function SessionView({ session, exercises }: Props) {
         title="¿Descartar el entreno?"
         description="Se borran todos sus sets y cardio. No se puede deshacer."
         confirmLabel="Descartar"
-        action={discardSessionAction.bind(null, session.id)}
+        action={deleteSessionAction.bind(null, session.id, "workout")}
       >
         Descartar entreno
       </ConfirmDialog>

@@ -3,15 +3,22 @@ import { cardioSelect, toCardioItem, type CardioItem } from "@/lib/data/cardio";
 import { db } from "@/lib/data/db";
 import type { ExerciseItem } from "@/lib/exercises/search";
 import { isActiveSession, isUniqueViolation } from "@/lib/data/guards";
+import { getPRs } from "@/lib/data/prs";
 import type { Prisma } from "@/lib/generated/prisma/client";
 import { prefillSet, type SetValues } from "@/lib/workouts/prefill";
+import type { PRKind } from "@/lib/workouts/prs";
 import type { SetInput } from "@/lib/workouts/schema";
 
-export type SessionSet = SetValues & { id: string; notes: string | null };
+export type SessionSet = SetValues & {
+  id: string;
+  notes: string | null;
+  /** Whether this set was a personal record when it was lifted. */
+  pr: PRKind | null;
+};
 
-export type SessionExerciseDetail = {
-  exercise: ExerciseItem;
-  sets: SessionSet[];
+export type SessionExercise = { exercise: ExerciseItem; sets: SessionSet[] };
+
+export type SessionExerciseDetail = SessionExercise & {
   /** Values for the next set, or null for an empty form. */
   prefill: SetValues | null;
 };
@@ -21,6 +28,13 @@ export type SessionDetail = {
   templateName: string | null;
   exercises: SessionExerciseDetail[];
   cardio: CardioItem[];
+};
+
+/** A finished workout for the history: only exercises that got sets. */
+export type FinishedSession = Omit<SessionDetail, "exercises"> & {
+  startedAt: Date;
+  endedAt: Date;
+  exercises: SessionExercise[];
 };
 
 const setSelect = {
@@ -110,15 +124,13 @@ export async function startSession(
   }
 }
 
-/** The user's workout with its exercises, sets and prefills; "ended" once finished. */
-export async function getSession(
-  userId: string,
-  id: string,
-): Promise<SessionDetail | "ended" | null> {
+/** The user's workout with its exercises, their sets (with PRs) and cardio. */
+async function loadSession(userId: string, id: string) {
   const session = await db.workoutSession.findFirst({
     where: { id, userId },
     select: {
       id: true,
+      startedAt: true,
       endedAt: true,
       template: { select: { name: true } },
       exercises: {
@@ -134,36 +146,73 @@ export async function getSession(
     },
   });
   if (!session) return null;
-  if (session.endedAt) return "ended";
 
-  const sets = session.sets.map(({ exerciseId, notes, id: setId, ...row }) => ({
-    exerciseId,
-    set: { id: setId, notes, ...toSetValues(row) },
-  }));
-
-  const exercises = await Promise.all(
-    session.exercises.map(
-      async ({ exercise: { userId: owner, ...exercise } }) => {
-        const own = sets
-          .filter((s) => s.exerciseId === exercise.id)
-          .map((s) => s.set);
-        const history = own.length
-          ? null
-          : await lastWorkoutFirstSet(userId, exercise.id);
-        return {
-          exercise: { ...exercise, own: owner !== null },
-          sets: own,
-          prefill: prefillSet(own, history),
-        };
-      },
-    ),
+  const prs = await getPRs(
+    userId,
+    session.exercises.map((e) => e.exercise.id),
+  );
+  const exercises: SessionExercise[] = session.exercises.map(
+    ({ exercise: { userId: owner, ...exercise } }) => ({
+      exercise: { ...exercise, own: owner !== null },
+      sets: session.sets
+        .filter((s) => s.exerciseId === exercise.id)
+        .map(({ id: setId, notes, ...row }) => ({
+          id: setId,
+          notes,
+          ...toSetValues(row),
+          pr: prs.get(setId)?.kind ?? null,
+        })),
+    }),
   );
 
   return {
     id: session.id,
     templateName: session.template?.name ?? null,
+    startedAt: session.startedAt,
+    endedAt: session.endedAt,
     exercises,
     cardio: session.cardioSessions.map(toCardioItem),
+  };
+}
+
+/** The user's active workout with prefills for the next sets; "ended" once finished. */
+export async function getSession(
+  userId: string,
+  id: string,
+): Promise<SessionDetail | "ended" | null> {
+  const session = await loadSession(userId, id);
+  if (!session) return null;
+  if (session.endedAt) return "ended";
+
+  const exercises = await Promise.all(
+    session.exercises.map(async (e) => ({
+      ...e,
+      prefill: prefillSet(
+        e.sets,
+        e.sets.length ? null : await lastWorkoutFirstSet(userId, e.exercise.id),
+      ),
+    })),
+  );
+  return {
+    id: session.id,
+    templateName: session.templateName,
+    exercises,
+    cardio: session.cardio,
+  };
+}
+
+/** The user's finished workout for the history; "active" while it is still open. */
+export async function getFinishedSession(
+  userId: string,
+  id: string,
+): Promise<FinishedSession | "active" | null> {
+  const session = await loadSession(userId, id);
+  if (!session) return null;
+  if (!session.endedAt) return "active";
+  return {
+    ...session,
+    endedAt: session.endedAt,
+    exercises: session.exercises.filter((e) => e.sets.length > 0),
   };
 }
 
@@ -299,9 +348,7 @@ export async function finishSession(
   return (await isActiveSession(db, userId, id)) ? "empty" : "not-found";
 }
 
-/** Deletes the user's active session with its sets and cardio. */
-export async function discardSession(userId: string, id: string) {
-  await db.workoutSession.deleteMany({
-    where: { id, userId, endedAt: null },
-  });
+/** Deletes one of the user's workouts (active or finished) with its sets and cardio. */
+export async function deleteSession(userId: string, id: string) {
+  await db.workoutSession.deleteMany({ where: { id, userId } });
 }
