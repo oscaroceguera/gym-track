@@ -4,10 +4,10 @@ Cada fase es pequeña y entregable por sí sola. `feature-spec` toma la primera 
 
 ## Phase 0: Base del proyecto
 
-- [ ] Inicializar shadcn/ui con tema y modo oscuro
-- [ ] Layout mobile-first con navegación inferior (Dashboard, Entrenamientos, Progreso, Nutrición)
-- [ ] Configurar Vitest y Zod
-- [ ] `.env.example` y sección de setup en el README
+- [x] Inicializar shadcn/ui con tema y modo oscuro
+- [x] Layout mobile-first con navegación inferior (Dashboard, Entrenamientos, Progreso, Nutrición)
+- [x] Configurar Vitest y Zod
+- [x] `.env.example` y sección de setup en el README
 
 ## Phase 1: Modelo de datos
 
