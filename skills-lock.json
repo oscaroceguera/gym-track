@@ -1,5 +1,26 @@
 {
   "skills": {
+    "create-agentsmd": {
+      "commit": "34eeed060472c10c098e8c7fb1a6f3fc7068e940",
+      "computedHash": "e13d4c9ed1a582c91c31ba2b5c3c61851f01955615ab7fe6415fab9359186731",
+      "skillPath": "skills/create-agentsmd/SKILL.md",
+      "source": "oscaroceguera/skills-bucket",
+      "sourceType": "github"
+    },
+    "feature-spec": {
+      "commit": "34eeed060472c10c098e8c7fb1a6f3fc7068e940",
+      "computedHash": "d8f9f632fc3f82684e012463284df2a04d73177364f1891cb6f4ec5512a6dec0",
+      "skillPath": "skills/feature-spec/SKILL.md",
+      "source": "oscaroceguera/skills-bucket",
+      "sourceType": "github"
+    },
+    "fix-vulnerabilities": {
+      "commit": "34eeed060472c10c098e8c7fb1a6f3fc7068e940",
+      "computedHash": "130d098fc33667bf6cb9b8dfd22615daf83fded045249b9a106a448aaf4d890c",
+      "skillPath": "skills/fix-vulnerabilities/SKILL.md",
+      "source": "oscaroceguera/skills-bucket",
+      "sourceType": "github"
+    },
     "harness-recipe": {
       "commit": "b58d0193143d74cfea00bee7fb5b961cab9fc3d3",
       "computedHash": "5e4560beb958c6c5b53f6a55c930d2dd4774554a9a90d45ac77e587feb647dc1",
@@ -26,6 +47,13 @@
       "computedHash": "a2c9d5fd941c2fb7596dd1b2ad1e9eb000b2a2efdc57539990ad56ba580550a6",
       "skillPath": "skills/recharts/SKILL.md",
       "source": "andy-spike/skills",
+      "sourceType": "github"
+    },
+    "sdd-constitution": {
+      "commit": "34eeed060472c10c098e8c7fb1a6f3fc7068e940",
+      "computedHash": "9d0cdafaf04e45cc4d58d4c64af4e69e935143e9ac8c1f58d754daedb47e3abe",
+      "skillPath": "skills/sdd-constitution/SKILL.md",
+      "source": "oscaroceguera/skills-bucket",
       "sourceType": "github"
     },
     "service-worker": {
