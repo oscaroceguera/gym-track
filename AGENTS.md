@@ -33,6 +33,8 @@ pnpm dupes        # jscpd duplicate-code check
 
 Add Prisma scripts to `package.json` when they are introduced, and list them here.
 
+Commits follow Conventional Commits (enforced by commitlint in `.githooks/commit-msg`).
+
 Run verbose work (full build, whole test suite, wide searches) in a subagent and bring back only the result.
 
 ## Workflow: spec-driven, one phase at a time

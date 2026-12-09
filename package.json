@@ -14,7 +14,9 @@
     "format:file": "prettier --write",
     "lint:file": "eslint --max-warnings 0",
     "dupes": "jscpd app --ignore \"**/*.spec.*\" --threshold 0 --reporters console",
-    "check": ".claude/hooks/check-all.sh --force"
+    "check": ".claude/hooks/check-all.sh --force",
+    "prepare": "git config core.hooksPath .githooks",
+    "verify": "pnpm run check"
   },
   "dependencies": {
     "next": "16.5.1",
@@ -22,6 +24,8 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
