@@ -32,9 +32,9 @@ Cada fase es pequeña y entregable por sí sola. `feature-spec` toma la primera 
 
 ## Phase 4: Rutinas
 
-- [ ] Listar rutinas
-- [ ] Crear y editar rutina (días de la semana + ejercicios ordenados)
-- [ ] Eliminar rutina
+- [x] Listar rutinas
+- [x] Crear y editar rutina (días de la semana + ejercicios ordenados)
+- [x] Eliminar rutina
 
 ## Phase 5: Entrenamiento de pesas
 
