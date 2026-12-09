@@ -42,6 +42,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     ".claude/**",
     ".agents/**",
+    "lib/generated/**",
   ]),
 ]);
 

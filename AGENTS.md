@@ -31,7 +31,14 @@ pnpm format       # prettier --write . (format:check to verify)
 pnpm dupes        # jscpd duplicate-code check
 ```
 
-Add Prisma scripts to `package.json` when they are introduced, and list them here.
+```bash
+pnpm db:migrate   # prisma migrate dev (new migration; uses DIRECT_URL + shadow DB)
+pnpm db:deploy    # prisma migrate deploy (apply pending migrations)
+pnpm db:generate  # prisma generate (also runs on postinstall)
+pnpm db:studio    # prisma studio
+```
+
+Prisma 7: config in `prisma.config.ts` (CLI uses `DIRECT_URL`), schema in `prisma/schema.prisma`, client generated into `lib/generated/prisma` (gitignored), app client in `lib/data/db.ts` (`DATABASE_URL`, transaction pooler). Migrations must not reference Supabase's `auth` schema: the shadow DB lacks it.
 
 Commits follow Conventional Commits (enforced by commitlint in `.githooks/commit-msg`).
 
