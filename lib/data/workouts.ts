@@ -1,7 +1,9 @@
 import "server-only";
+import { cardioSelect, toCardioItem, type CardioItem } from "@/lib/data/cardio";
 import { db } from "@/lib/data/db";
 import type { ExerciseItem } from "@/lib/exercises/search";
-import { Prisma } from "@/lib/generated/prisma/client";
+import { isActiveSession, isUniqueViolation } from "@/lib/data/guards";
+import type { Prisma } from "@/lib/generated/prisma/client";
 import { prefillSet, type SetValues } from "@/lib/workouts/prefill";
 import type { SetInput } from "@/lib/workouts/schema";
 
@@ -18,9 +20,8 @@ export type SessionDetail = {
   id: string;
   templateName: string | null;
   exercises: SessionExerciseDetail[];
+  cardio: CardioItem[];
 };
-
-type Tx = Prisma.TransactionClient;
 
 const setSelect = {
   id: true,
@@ -44,19 +45,6 @@ function toSetValues(row: {
     rpe: row.rpe?.toNumber() ?? null,
     rir: row.rir,
   };
-}
-
-const isUniqueViolation = (error: unknown) =>
-  error instanceof Prisma.PrismaClientKnownRequestError &&
-  error.code === "P2002";
-
-/** True if the session is the user's and not finished: every write needs this. */
-async function isActive(tx: Tx, userId: string, sessionId: string) {
-  const session = await tx.workoutSession.findFirst({
-    where: { id: sessionId, userId, endedAt: null },
-    select: { id: true },
-  });
-  return session !== null;
 }
 
 export async function getActiveSessionId(
@@ -142,6 +130,7 @@ export async function getSession(
         },
       },
       sets: { orderBy: { position: "asc" }, select: setSelect },
+      cardioSessions: { orderBy: { performedAt: "asc" }, select: cardioSelect },
     },
   });
   if (!session) return null;
@@ -174,6 +163,7 @@ export async function getSession(
     id: session.id,
     templateName: session.template?.name ?? null,
     exercises,
+    cardio: session.cardioSessions.map(toCardioItem),
   };
 }
 
@@ -194,7 +184,7 @@ export async function addSessionExercise(
   exerciseId: string,
 ) {
   return db.$transaction(async (tx) => {
-    if (!(await isActive(tx, userId, sessionId))) return false;
+    if (!(await isActiveSession(tx, userId, sessionId))) return false;
     const { _max } = await tx.sessionExercise.aggregate({
       where: { sessionId },
       _max: { position: true },
@@ -214,7 +204,7 @@ export async function removeSessionExercise(
   exerciseId: string,
 ) {
   await db.$transaction(async (tx) => {
-    if (!(await isActive(tx, userId, sessionId))) return;
+    if (!(await isActiveSession(tx, userId, sessionId))) return;
     await tx.set.deleteMany({ where: { userId, sessionId, exerciseId } });
     await tx.sessionExercise.deleteMany({ where: { sessionId, exerciseId } });
   });
@@ -237,7 +227,7 @@ export async function saveSet(
   };
   try {
     return await db.$transaction(async (tx) => {
-      if (!(await isActive(tx, userId, sessionId))) return false;
+      if (!(await isActiveSession(tx, userId, sessionId))) return false;
       const inSession = await tx.sessionExercise.findFirst({
         where: { sessionId, exerciseId },
         select: { id: true },
@@ -291,20 +281,25 @@ export async function deleteSet(userId: string, id: string) {
   });
 }
 
-/** Ends the user's active session; it needs at least one set. */
+/** Ends the user's active session; it needs at least one set or cardio. */
 export async function finishSession(
   userId: string,
   id: string,
-): Promise<"ok" | "no-sets" | "not-found"> {
+): Promise<"ok" | "empty" | "not-found"> {
   const { count } = await db.workoutSession.updateMany({
-    where: { id, userId, endedAt: null, sets: { some: {} } },
+    where: {
+      id,
+      userId,
+      endedAt: null,
+      OR: [{ sets: { some: {} } }, { cardioSessions: { some: {} } }],
+    },
     data: { endedAt: new Date() },
   });
   if (count > 0) return "ok";
-  return (await isActive(db, userId, id)) ? "no-sets" : "not-found";
+  return (await isActiveSession(db, userId, id)) ? "empty" : "not-found";
 }
 
-/** Deletes the user's active session and its sets. */
+/** Deletes the user's active session with its sets and cardio. */
 export async function discardSession(userId: string, id: string) {
   await db.workoutSession.deleteMany({
     where: { id, userId, endedAt: null },

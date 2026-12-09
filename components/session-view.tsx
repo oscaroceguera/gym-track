@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, X } from "lucide-react";
+import { HeartPulse, Plus, X } from "lucide-react";
 import { useActionState, useState, useTransition } from "react";
 import {
   addExerciseAction,
@@ -9,10 +9,14 @@ import {
   removeExerciseAction,
   type FinishState,
 } from "@/app/(app)/entrenamientos/sesiones/actions";
+import { BottomSheet } from "@/components/bottom-sheet";
+import { CardioForm } from "@/components/cardio-form";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ExercisePickerSheet } from "@/components/exercise-picker-sheet";
 import { SetForm } from "@/components/set-form";
 import { Button } from "@/components/ui/button";
+import { formatCardio } from "@/lib/cardio/format";
+import type { CardioItem } from "@/lib/data/cardio";
 import type { SessionDetail } from "@/lib/data/workouts";
 import { muscleGroupLabels } from "@/lib/exercises/muscle-groups";
 import type { ExerciseItem } from "@/lib/exercises/search";
@@ -34,6 +38,8 @@ export function SessionView({ session, exercises }: Props) {
   );
   const [editingSetId, setEditingSetId] = useState<string>();
   const [pickerOpen, setPickerOpen] = useState(false);
+  // undefined = closed; "new" = logging; otherwise the cardio being edited.
+  const [cardioSheet, setCardioSheet] = useState<"new" | CardioItem>();
   const [, startTransition] = useTransition();
 
   // Falls back to the first exercise when the open one is removed.
@@ -48,9 +54,9 @@ export function SessionView({ session, exercises }: Props) {
 
   return (
     <div className="flex flex-1 flex-col gap-4">
-      {session.exercises.length === 0 && (
+      {session.exercises.length === 0 && session.cardio.length === 0 && (
         <p className="rounded-xl border border-dashed p-8 text-center text-muted-foreground">
-          Agrega tu primer ejercicio.
+          Agrega un ejercicio o cardio.
         </p>
       )}
 
@@ -176,12 +182,48 @@ export function SessionView({ session, exercises }: Props) {
         Agregar ejercicio
       </Button>
 
+      {session.cardio.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="text-sm font-semibold text-muted-foreground">
+            Cardio
+          </h2>
+          <ul className="flex flex-col gap-2">
+            {session.cardio.map((cardio) => (
+              <li key={cardio.id}>
+                <button
+                  type="button"
+                  aria-label={`Editar cardio: ${formatCardio(cardio)}`}
+                  onClick={() => setCardioSheet(cardio)}
+                  className="flex min-h-14 w-full items-center gap-3 rounded-xl border px-4 py-2 text-left outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <HeartPulse
+                    aria-hidden
+                    className="size-5 shrink-0 text-muted-foreground"
+                  />
+                  {formatCardio(cardio)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <Button
+        type="button"
+        variant="outline"
+        className="h-12 text-base"
+        onClick={() => setCardioSheet("new")}
+      >
+        <HeartPulse className="size-5" />
+        Agregar cardio
+      </Button>
+
       <ConfirmDialog
         trigger={
           <Button variant="ghost" className="h-12 text-base text-destructive" />
         }
         title="¿Descartar el entreno?"
-        description="Se borran todos sus sets. No se puede deshacer."
+        description="Se borran todos sus sets y cardio. No se puede deshacer."
         confirmLabel="Descartar"
         action={discardSessionAction.bind(null, session.id)}
       >
@@ -189,8 +231,11 @@ export function SessionView({ session, exercises }: Props) {
       </ConfirmDialog>
 
       <FinishButton
-        // Remount when sets change so a stale "no sets" error goes away.
-        key={session.exercises.reduce((n, e) => n + e.sets.length, 0)}
+        // Remount when sets or cardio change so a stale "empty" error goes away.
+        key={session.exercises.reduce(
+          (n, e) => n + e.sets.length,
+          session.cardio.length,
+        )}
         sessionId={session.id}
       />
 
@@ -205,6 +250,21 @@ export function SessionView({ session, exercises }: Props) {
           startTransition(() => addExerciseAction(session.id, exercise.id));
         }}
       />
+
+      <BottomSheet
+        open={cardioSheet !== undefined}
+        onOpenChange={(open) => !open && setCardioSheet(undefined)}
+        title={cardioSheet === "new" ? "Agregar cardio" : "Editar cardio"}
+      >
+        {cardioSheet && (
+          <CardioForm
+            key={cardioSheet === "new" ? "new" : cardioSheet.id}
+            sessionId={session.id}
+            cardio={cardioSheet === "new" ? undefined : cardioSheet}
+            onDone={() => setCardioSheet(undefined)}
+          />
+        )}
+      </BottomSheet>
     </div>
   );
 }

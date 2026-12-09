@@ -50,8 +50,13 @@ export function SetForm({
   );
   const [deleting, startDelete] = useTransition();
   const { fieldErrors } = state;
+  // Fields are controlled: React resets uncontrolled ones after every form action,
+  // which would wipe what was typed when the server returns an error.
   const [weight, setWeight] = useState(text(initial?.weightKg));
   const [reps, setReps] = useState(text(initial?.reps));
+  const [rpe, setRpe] = useState(text(initial?.rpe));
+  const [rir, setRir] = useState(text(initial?.rir));
+  const [notes, setNotes] = useState(editing?.notes ?? "");
   const hasMore =
     initial?.rpe != null || initial?.rir != null || !!editing?.notes;
 
@@ -103,7 +108,8 @@ export function SetForm({
               inputMode="decimal"
               autoComplete="off"
               placeholder="1–10"
-              defaultValue={text(initial?.rpe)}
+              value={rpe}
+              onChange={(event) => setRpe(event.target.value)}
               aria-invalid={!!fieldErrors?.rpe}
               className="h-12"
             />
@@ -117,7 +123,8 @@ export function SetForm({
               inputMode="numeric"
               autoComplete="off"
               placeholder="0–10"
-              defaultValue={text(initial?.rir)}
+              value={rir}
+              onChange={(event) => setRir(event.target.value)}
               aria-invalid={!!fieldErrors?.rir}
               className="h-12"
             />
@@ -130,7 +137,8 @@ export function SetForm({
               name="notes"
               maxLength={200}
               autoComplete="off"
-              defaultValue={editing?.notes ?? ""}
+              value={notes}
+              onChange={(event) => setNotes(event.target.value)}
               aria-invalid={!!fieldErrors?.notes}
               className="h-12"
             />

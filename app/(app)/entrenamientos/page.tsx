@@ -2,8 +2,11 @@ import { ChevronRight, Play } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { startSessionAction } from "@/app/(app)/entrenamientos/sesiones/actions";
-import { Button } from "@/components/ui/button";
+import { LocalDate } from "@/components/local-date";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth/session";
+import { formatCardio } from "@/lib/cardio/format";
+import { listRecentCardio } from "@/lib/data/cardio";
 import { listTemplates } from "@/lib/data/templates";
 import { getActiveSessionId } from "@/lib/data/workouts";
 import { formatDays } from "@/lib/templates/days";
@@ -75,6 +78,37 @@ async function TemplateList() {
   );
 }
 
+async function RecentCardio() {
+  const user = await requireUser();
+  const cardio = await listRecentCardio(user.id);
+  if (cardio.length === 0) return null;
+  return (
+    <>
+      <h2 className="text-sm font-semibold text-muted-foreground">
+        Cardio reciente
+      </h2>
+      <ul className="flex flex-col gap-2">
+        {cardio.map((item) => (
+          <li key={item.id}>
+            <Link href={`/entrenamientos/cardio/${item.id}`} className={card}>
+              <span>
+                <span className="block font-medium">{formatCardio(item)}</span>
+                <span className="block text-sm text-muted-foreground">
+                  <LocalDate date={item.performedAt} />
+                </span>
+              </span>
+              <ChevronRight
+                aria-hidden
+                className="size-5 shrink-0 text-muted-foreground"
+              />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 export default function EntrenamientosPage() {
   return (
     <section className="flex flex-1 flex-col gap-4 px-4 pt-6">
@@ -95,6 +129,9 @@ export default function EntrenamientosPage() {
         Nueva rutina
         <ChevronRight aria-hidden className="size-5 text-muted-foreground" />
       </Link>
+      <Suspense fallback={null}>
+        <RecentCardio />
+      </Suspense>
       <Link
         href="/entrenamientos/ejercicios"
         className={cn(card, "font-medium")}
@@ -102,14 +139,22 @@ export default function EntrenamientosPage() {
         Ejercicios
         <ChevronRight aria-hidden className="size-5 text-muted-foreground" />
       </Link>
-      <form
-        action={startSessionAction.bind(null, null)}
-        className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom)+1rem)] mt-auto flex"
-      >
-        <Button type="submit" className="h-12 flex-1 text-base shadow-lg">
-          Entreno libre
-        </Button>
-      </form>
+      <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom)+1rem)] mt-auto grid grid-cols-2 gap-2">
+        <Link
+          href="/entrenamientos/cardio/nuevo"
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            "h-12 bg-background text-base shadow-lg",
+          )}
+        >
+          Registrar cardio
+        </Link>
+        <form action={startSessionAction.bind(null, null)} className="flex">
+          <Button type="submit" className="h-12 flex-1 text-base shadow-lg">
+            Entreno libre
+          </Button>
+        </form>
+      </div>
     </section>
   );
 }
