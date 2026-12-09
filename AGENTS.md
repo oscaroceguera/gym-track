@@ -38,7 +38,7 @@ pnpm db:generate  # prisma generate (also runs on postinstall)
 pnpm db:studio    # prisma studio
 ```
 
-Prisma 7: config in `prisma.config.ts` (CLI uses `DIRECT_URL`), schema in `prisma/schema.prisma`, client generated into `lib/generated/prisma` (gitignored), app client in `lib/data/db.ts` (`DATABASE_URL`, transaction pooler). Migrations must not reference Supabase's `auth` schema: the shadow DB lacks it.
+Prisma 7: config in `prisma.config.ts` (CLI uses `DIRECT_URL`), schema in `prisma/schema.prisma`, client generated into `lib/generated/prisma` (gitignored), app client in `lib/data/db.ts` (`DATABASE_URL`, transaction pooler). Migrations must not reference Supabase's `auth` schema (the shadow DB lacks it) and must not create or alter schemas: the `prisma` role cannot, so delete the `CREATE SCHEMA` line `prisma migrate diff` emits.
 
 Commits follow Conventional Commits (enforced by commitlint in `.githooks/commit-msg`).
 
