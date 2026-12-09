@@ -31,6 +31,8 @@ esac
 grep -Eq 'git[[:space:]]+push.*(--force|[[:space:]]-f([[:space:]]|$))' <<<"$cmd" && block "no force push. Push normally or ask the user."
 grep -Eq -- '--no-verify|SKIP_VERIFY=' <<<"$cmd" && block "do not skip git hooks. Fix what they report."
 grep -Eq 'git[[:space:]]+reset[[:space:]]+--hard|git[[:space:]]+clean[[:space:]]+-[a-zA-Z]*f' <<<"$cmd" && block "destructive git command. Ask the user first."
-grep -Eq "(^|[[:space:];&|(\"'])\\.env([.][a-zA-Z0-9_-]+)?([[:space:];&|)\"']|\$)" <<<"$cmd" && block ".env files hold secrets; do not read, print or source them."
+# .env.example is the committed template without secrets; drop it before the secrets check.
+no_example=$(sed -E "s/\\.env\\.example([[:space:];&|)\"']|\$)/\\1/g" <<<"$cmd")
+grep -Eq "(^|[[:space:];&|(\"'])\\.env([.][a-zA-Z0-9_-]+)*([[:space:];&|)\"']|\$)" <<<"$no_example" && block ".env files hold secrets; do not read, print or source them."
 grep -Eq "(^|[[:space:];&|(])($other)([[:space:]]|\$)" <<<"$cmd" && block "this project uses pnpm (pnpm --silent run <script> / pnpm exec <bin>)."
 exit 0

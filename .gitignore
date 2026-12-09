@@ -43,3 +43,6 @@ next-env.d.ts
 
 # claude code
 .claude/settings.local.json
+
+# Playwright MCP output (screenshots, snapshots, console logs)
+.playwright-mcp/
