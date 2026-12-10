@@ -1,19 +1,21 @@
 "use client";
 
 import { useActionState, useRef, useState, useTransition } from "react";
-import {
-  deleteSetAction,
-  saveSetAction,
-  type SetFormState,
-} from "@/app/(app)/entrenamientos/sesiones/actions";
 import { StepperInput } from "@/components/stepper-input";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { queueChange } from "@/lib/offline/store";
 import type { SetValues } from "@/lib/workouts/prefill";
-import { MAX_REPS, MAX_WEIGHT_KG } from "@/lib/workouts/schema";
+import {
+  MAX_REPS,
+  MAX_WEIGHT_KG,
+  parseSetForm,
+  type SetFormState,
+} from "@/lib/workouts/schema";
 
 type Props = {
+  userId: string;
   sessionId: string;
   exerciseId: string;
   /** Prefilled values for a new set, or the set being edited. */
@@ -27,8 +29,14 @@ type Props = {
 const text = (value: number | null | undefined) =>
   value === null || value === undefined ? "" : String(value);
 
-/** Logs (or edits) one set. Its parent remounts it after each new set, so it starts prefilled. */
+const SAVE_FAILED = "No se pudo guardar el set en este teléfono.";
+
+/**
+ * Logs (or edits) one set. The change is saved on the phone first and synced from there, with
+ * or without a connection. Its parent remounts it after each new set, so it starts prefilled.
+ */
 export function SetForm({
+  userId,
   sessionId,
   exerciseId,
   initial,
@@ -38,13 +46,34 @@ export function SetForm({
   // Created on first submit (not render, to keep SSR stable) and reused by retries,
   // so a double tap or replay saves one set.
   const setId = useRef(editing?.id ?? null);
+  const target = { userId, sessionId, exerciseId };
   const [state, formAction, pending] = useActionState<SetFormState, FormData>(
-    async (prev, formData) => {
+    async (_prev, formData) => {
       setId.current ??= crypto.randomUUID();
-      formData.set("id", setId.current);
-      const next = await saveSetAction(prev, formData);
-      if (!next.error && !next.fieldErrors) onDone?.();
-      return next;
+      const field = (name: string) => String(formData.get(name) ?? "");
+      const parsed = parseSetForm({
+        id: setId.current,
+        sessionId,
+        exerciseId,
+        weightKg: field("weightKg"),
+        reps: field("reps"),
+        rpe: field("rpe"),
+        rir: field("rir"),
+        notes: field("notes"),
+      });
+      if ("state" in parsed) return parsed.state;
+      try {
+        await queueChange({
+          kind: "save",
+          id: parsed.data.id,
+          ...target,
+          set: parsed.data,
+        });
+      } catch {
+        return { error: SAVE_FAILED };
+      }
+      onDone?.();
+      return {};
     },
     {},
   );
@@ -62,9 +91,6 @@ export function SetForm({
 
   return (
     <form action={formAction} noValidate className="flex flex-col gap-4">
-      <input type="hidden" name="sessionId" value={sessionId} />
-      <input type="hidden" name="exerciseId" value={exerciseId} />
-
       <div className="flex flex-col gap-3">
         <StepperInput
           id={`weight-${exerciseId}`}
@@ -171,7 +197,11 @@ export function SetForm({
             disabled={deleting}
             onClick={() =>
               startDelete(async () => {
-                await deleteSetAction(editing.id);
+                await queueChange({
+                  kind: "delete",
+                  id: editing.id,
+                  ...target,
+                });
                 onDone?.();
               })
             }

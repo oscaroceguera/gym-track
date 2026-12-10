@@ -42,3 +42,37 @@ export const setInput = z.object({
 });
 
 export type SetInput = z.infer<typeof setInput>;
+
+export type SetFormState = {
+  fieldErrors?: {
+    weightKg?: string;
+    reps?: string;
+    rpe?: string;
+    rir?: string;
+    notes?: string;
+  };
+  error?: string;
+};
+
+/** Parses the set form's fields; on failure, the messages to show next to them. */
+export function parseSetForm(
+  fields: Record<keyof SetInput, string>,
+): { data: SetInput } | { state: SetFormState } {
+  const result = setInput.safeParse(fields);
+  if (result.success) return { data: result.data };
+  const { fieldErrors } = z.flattenError(result.error);
+  if (fieldErrors.id || fieldErrors.sessionId || fieldErrors.exerciseId) {
+    return { state: { error: "No encontramos ese entreno." } };
+  }
+  return {
+    state: {
+      fieldErrors: {
+        weightKg: fieldErrors.weightKg?.[0],
+        reps: fieldErrors.reps?.[0],
+        rpe: fieldErrors.rpe?.[0],
+        rir: fieldErrors.rir?.[0],
+        notes: fieldErrors.notes?.[0],
+      },
+    },
+  };
+}

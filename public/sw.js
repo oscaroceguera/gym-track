@@ -1,4 +1,4 @@
-// GymTrack service worker: app shell only (offline set logging is Phase 12).
+// GymTrack service worker: app shell only. Offline sets live in IndexedDB and sync from the page (lib/offline).
 // Bump CACHE_VERSION when the precached files change; old caches are dropped on activate.
 const CACHE_VERSION = "v1";
 const CACHE = `gymtrack-${CACHE_VERSION}`;

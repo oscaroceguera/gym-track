@@ -23,7 +23,7 @@ async function ActiveSession({ params }: { params: Promise<{ id: string }> }) {
       <h1 className="text-2xl font-semibold">
         {session.templateName ?? "Entreno libre"}
       </h1>
-      <SessionView session={session} exercises={exercises} />
+      <SessionView userId={user.id} session={session} exercises={exercises} />
     </>
   );
 }

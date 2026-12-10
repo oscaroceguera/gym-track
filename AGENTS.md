@@ -63,7 +63,7 @@ Run verbose work (full build, whole test suite, wide searches) in a subagent and
 - **Ownership:** every user-owned table has `userId`. Every Prisma query filters by the authenticated user's id; never accept `userId` from the client. Enable Supabase RLS as defense in depth, but do not rely on it for Prisma queries (Prisma connects as a privileged role).
 - **Data layer:** keep Prisma calls in a server-only data module (e.g. `lib/data/*`, importing `server-only`), not inside components.
 - **Secrets:** `SUPABASE_SERVICE_ROLE_KEY` and `DATABASE_URL` are server-only. Only `NEXT_PUBLIC_*` vars may reach the client. Never commit `.env*` files (keep `.env.example` updated).
-- **Offline:** workouts logged offline are queued in IndexedDB with a client-generated id (idempotent sync) and synced when back online. Server must accept replays without duplicating sets.
+- **Offline:** set changes (save/delete) always go through the IndexedDB queue in `lib/offline/` (`queue.ts` pure logic with tests, `store.ts` IndexedDB, `sync.ts` flush), one op per client-generated set id, and reach the server through `syncSetsAction`, which upserts/deletes by id so replays never duplicate sets. `components/offline-sync.tsx` (app layout) flushes and shows the offline/pending banner. Only sets work offline; starting, finishing, exercises and cardio need the network.
 
 ## UI rules
 

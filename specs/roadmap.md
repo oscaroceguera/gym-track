@@ -75,9 +75,9 @@ Cada fase es pequeña y entregable por sí sola. `feature-spec` toma la primera 
 
 ## Phase 12: Offline
 
-- [ ] Cola en IndexedDB para entrenos/sets registrados sin conexión
-- [ ] Sincronización idempotente al recuperar conexión (ids generados en cliente, con tests)
-- [ ] Indicador de estado offline/pendiente de sincronizar
+- [x] Cola en IndexedDB para entrenos/sets registrados sin conexión
+- [x] Sincronización idempotente al recuperar conexión (ids generados en cliente, con tests)
+- [x] Indicador de estado offline/pendiente de sincronizar (prueba manual en `qa-pendiente.md`)
 
 ## Phase 13: Exportar datos y compartir rutinas
 
