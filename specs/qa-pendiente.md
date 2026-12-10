@@ -58,3 +58,19 @@ Todo el recorrido manual de `specs/2026-12-09-offline/validation.md` (con `pnpm 
 - [ ] Con red, guardar un set se ve igual que antes (sin parpadeo del banner)
 - [ ] Banner y marca de pendiente en claro y oscuro a 375px; sin errores en consola ni en el log del servidor
 - [ ] Celular real: modo avión a mitad del entreno, registrar sets, volver la señal
+
+## Phase 13 — Exportar datos y compartir rutinas
+
+El navegador de Playwright con sesión estaba ocupado por otra sesión. Todo el recorrido manual de `specs/2026-12-09-exportar-y-compartir/validation.md` (con `pnpm build && pnpm start`, sesión iniciada, 375px):
+
+- [ ] Dashboard → tocar el email → `/cuenta`; cada botón descarga su archivo con el nombre `gymtrack-…`
+- [ ] El JSON trae ejercicios propios, rutinas, entrenos con sets, cardio, peso y nutrición, y nada de otro usuario
+- [ ] Los CSV abren bien en una hoja de cálculo (acentos; notas con comas o saltos de línea en una sola celda)
+- [ ] `/exportar/otro.csv` con sesión → 404
+- [ ] Rutina → "Compartir" → enlace visible y "Copiar enlace" (hoja de compartir en el celular, portapapeles en escritorio); guardar la rutina la mantiene compartida
+- [ ] Con otra cuenta: abrir el enlace → "Copiar a mi cuenta" crea una copia privada con mismos días y ejercicios en orden; los ejercicios propios del autor quedan como propios, sin duplicar si ya existía uno con ese nombre
+- [ ] "Dejar de compartir" → el enlace dice "ya no está compartida" y copiar desde una pestaña abierta muestra el error
+- [ ] Mi propia rutina compartida: la página ofrece "Editar", no copiar
+- [ ] Claro y oscuro legibles, targets ≥ 44px, sin errores en consola ni en el log del servidor
+
+Ya probado: sin sesión, `/cuenta` y `/exportar/datos.json` → `/login` (307).

@@ -4,7 +4,13 @@ import { redirect } from "next/navigation";
 import * as z from "zod";
 import { requireUser } from "@/lib/auth/session";
 import { areExercisesVisible } from "@/lib/data/exercises";
-import { deleteTemplate, saveTemplate } from "@/lib/data/templates";
+import { isUniqueViolation } from "@/lib/data/guards";
+import {
+  copySharedTemplate,
+  deleteTemplate,
+  saveTemplate,
+  setTemplateVisibility,
+} from "@/lib/data/templates";
 import { templateInput } from "@/lib/templates/schema";
 
 export type TemplateFormState = {
@@ -55,4 +61,38 @@ export async function deleteTemplateAction(id: string) {
   const parsed = templateId.safeParse(id);
   if (parsed.success) await deleteTemplate(user.id, parsed.data);
   redirect("/entrenamientos");
+}
+
+/** Shares the routine by link (PUBLIC) or stops sharing it (PRIVATE). */
+export async function setTemplateSharedAction(
+  id: string,
+  shared: boolean,
+): Promise<{ error?: string }> {
+  const user = await requireUser();
+  const parsed = templateId.safeParse(id);
+  const saved =
+    parsed.success &&
+    (await setTemplateVisibility(
+      user.id,
+      parsed.data,
+      shared ? "PUBLIC" : "PRIVATE",
+    ));
+  return saved ? {} : { error: NOT_FOUND };
+}
+
+export async function copySharedTemplateAction(
+  id: string,
+): Promise<{ error?: string }> {
+  const user = await requireUser();
+  const parsed = templateId.safeParse(id);
+  let copyId: string | null = null;
+  try {
+    if (parsed.success) copyId = await copySharedTemplate(user.id, parsed.data);
+  } catch (error) {
+    // A concurrent create of the same exercise name hits @@unique([userId, name]).
+    if (isUniqueViolation(error)) return { error: "Intenta de nuevo." };
+    throw error;
+  }
+  if (!copyId) return { error: "Esta rutina ya no está compartida." };
+  redirect(`/entrenamientos/rutinas/${copyId}`);
 }
