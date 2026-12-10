@@ -6,14 +6,12 @@ import { getLatestWeight } from "@/lib/data/weight";
 
 /** Everything the dashboard shows; "today" for nutrition is picked in the browser. */
 export async function getDashboard(userId: string) {
-  const [prs, weight, nutrition] = await Promise.all([
-    getPRs(userId),
+  const prs = getPRs(userId);
+  const [lastWorkout, recentPRs, weight, nutrition] = await Promise.all([
+    getLastWorkout(userId, prs),
+    prs.then((all) => listRecentPRs(userId, all)),
     getLatestWeight(userId),
     listNutrition(userId, 1),
-  ]);
-  const [lastWorkout, recentPRs] = await Promise.all([
-    getLastWorkout(userId, prs),
-    listRecentPRs(userId, prs),
   ]);
   return { lastWorkout, weight, nutrition, recentPRs };
 }

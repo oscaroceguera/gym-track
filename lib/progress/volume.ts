@@ -51,10 +51,21 @@ export function weeklyVolume(
   }));
 }
 
-/** Muscle groups with some volume, in catalog order (for the filter chips). */
-export function musclesWithVolume(rows: readonly VolumeRow[]): MuscleGroup[] {
+/**
+ * Muscle groups with some volume in the same weeks `weeklyVolume` shows, in catalog
+ * order (for the filter chips).
+ */
+export function musclesWithVolume(
+  rows: readonly VolumeRow[],
+  { now = new Date(), weeks = 12 }: { now?: Date; weeks?: number } = {},
+): MuscleGroup[] {
+  const oldest = new Date(now);
+  oldest.setDate(now.getDate() - 7 * (weeks - 1));
+  const from = weekStart(oldest);
   const present = new Set(
-    rows.filter((row) => row.volumeKg > 0).map((row) => row.muscleGroup),
+    rows
+      .filter((row) => row.volumeKg > 0 && weekStart(row.startedAt) >= from)
+      .map((row) => row.muscleGroup),
   );
   return muscleGroupOrder.filter((group) => present.has(group));
 }

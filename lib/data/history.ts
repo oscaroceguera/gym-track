@@ -56,17 +56,20 @@ function countPRs(prs: Map<string, SetPR>): Map<string, number> {
   return count;
 }
 
-/** The newest finished workout, or null; `prs` from `getPRs`. */
+/** The newest finished workout, or null; `prs` from `getPRs` (awaited alongside the query). */
 export async function getLastWorkout(
   userId: string,
-  prs: Map<string, SetPR>,
+  prs: Promise<Map<string, SetPR>>,
 ): Promise<WorkoutSummary | null> {
-  const session = await db.workoutSession.findFirst({
-    where: { userId, endedAt: { not: null } },
-    orderBy: { startedAt: "desc" },
-    select: workoutSummarySelect,
-  });
-  return session && toWorkoutSummary(session, countPRs(prs));
+  const [session, prsBySet] = await Promise.all([
+    db.workoutSession.findFirst({
+      where: { userId, endedAt: { not: null } },
+      orderBy: { startedAt: "desc" },
+      select: workoutSummarySelect,
+    }),
+    prs,
+  ]);
+  return session && toWorkoutSummary(session, countPRs(prsBySet));
 }
 
 /**

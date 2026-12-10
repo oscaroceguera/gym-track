@@ -79,12 +79,24 @@ describe("weeklyVolume", () => {
 describe("musclesWithVolume", () => {
   it("lists groups in enum order, once each", () => {
     expect(
-      musclesWithVolume([
-        row(now, 1, "BACK"),
-        row(now, 1, "CHEST"),
-        row(now, 1, "BACK"),
-        row(now, 0, "CORE"),
-      ]),
+      musclesWithVolume(
+        [
+          row(now, 1, "BACK"),
+          row(now, 1, "CHEST"),
+          row(now, 1, "BACK"),
+          row(now, 0, "CORE"),
+        ],
+        { now },
+      ),
     ).toEqual(["CHEST", "BACK"]);
+  });
+
+  it("ignores groups whose volume is older than the chart's weeks", () => {
+    expect(
+      musclesWithVolume(
+        [row(new Date(2026, 10, 29), 300, "CALVES"), row(now, 1, "BACK")],
+        { now, weeks: 2 },
+      ),
+    ).toEqual(["BACK"]);
   });
 });
