@@ -59,3 +59,4 @@ RLS está activo sin políticas en todas las tablas: la Data API de Supabase no 
 
 - [`specs/`](specs/): misión, stack, roadmap y el spec de cada fase.
 - [`AGENTS.md`](AGENTS.md): reglas de arquitectura y convenciones.
+- [`CHANGELOG.md`](CHANGELOG.md): cambios por fase y correcciones.

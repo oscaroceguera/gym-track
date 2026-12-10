@@ -2,7 +2,7 @@
 
 Mobile-first PWA for tracking strength and cardio workouts, basic nutrition and body weight. Multi-user: every person has an account and sees only their own data. Primary use: one hand, on a phone, mid-workout at the gym.
 
-> Status: early scaffold (Create Next App). Most of what is described below is the **target** architecture; build it phase by phase from `specs/roadmap.md`. If code and this file disagree, trust the code and update this file.
+> Status: all phases in `specs/roadmap.md` (0–13) are implemented; pending manual checks live in `specs/qa-pendiente.md`. If code and this file disagree, trust the code and update this file.
 
 ## Stack (fixed — do not swap without asking)
 
@@ -54,6 +54,7 @@ Run verbose work (full build, whole test suite, wide searches) in a subagent and
 2. Each roadmap phase starts with the `feature-spec` skill: branch `phase-N-<name>` + `specs/YYYY-MM-DD-<feature>/` with `requirements.md`, `plan.md`, `validation.md`.
 3. Implement only the current phase. Do not build features from later phases "while you're there".
 4. A phase is done when everything in its `validation.md` passes; then tick its items in `roadmap.md`.
+5. Record every user-visible change (phase, fix) under `[Unreleased]` in `CHANGELOG.md` (Keep a Changelog, Spanish, with the PR number) in the same PR.
 
 ## Architecture rules
 
