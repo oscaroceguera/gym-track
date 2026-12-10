@@ -87,6 +87,7 @@ Run verbose work (full build, whole test suite, wide searches) in a subagent and
 - Next.js docs for this exact version: `node_modules/next/dist/docs/` (see `app/guides/progressive-web-apps.md`, `app/guides/offline-support.md`, `app/guides/authentication.md`, `app/api-reference/file-conventions/proxy.md`).
 - Project skills in `.agents/skills/` (symlinked into `.claude/skills/`): `supabase`, `shadcn-ui`, `recharts`, `service-worker`, `pwa-development`, `nextjs-developer`, `tailwind-design-system`, `sdd-constitution`, `feature-spec`, `improve-harness` (harness fixes after a phase). Load the matching skill before working in its area.
 - Path-scoped rules: `.claude/rules/tests.md` ↔ `.cursor/rules/tests.mdc` (test conventions).
+- Signed-in browser QA: use the Playwright MCP's persistent profile (already signed in) against `pnpm build && pnpm start`. If it answers "Browser is already in use", ask the user to close the other session; do not use `--isolated` (no session) and do not look for credentials in `.env*`. Move a check to `specs/qa-pendiente.md` only if the user cannot free the browser.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
