@@ -1,14 +1,8 @@
 import * as z from "zod";
+import { optional } from "@/lib/zod";
 
 export const MAX_WEIGHT_KG = 9999.99;
 export const MAX_REPS = 999;
-
-/** Empty form fields mean "not given". */
-const optional = <T extends z.ZodType>(schema: T) =>
-  z.preprocess(
-    (v) => (v === "" || v === null ? undefined : v),
-    schema.optional(),
-  );
 
 export const setInput = z.object({
   id: z.uuid(),

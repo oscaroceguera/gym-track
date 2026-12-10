@@ -1,16 +1,10 @@
 import * as z from "zod";
 import { CardioType } from "@/lib/cardio/types";
+import { optional } from "@/lib/zod";
 
 export const MAX_MINUTES = 1440;
 const FUTURE_MARGIN_MS = 5 * 60 * 1000;
 const YEAR_MS = 366 * 24 * 60 * 60 * 1000;
-
-/** Empty form fields mean "not given". */
-const optional = <T extends z.ZodType>(schema: T) =>
-  z.preprocess(
-    (v) => (v === "" || v === null ? undefined : v),
-    schema.optional(),
-  );
 
 /** `now` is injectable for tests. */
 export const cardioInput = (now = () => Date.now()) =>

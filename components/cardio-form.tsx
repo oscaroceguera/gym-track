@@ -17,7 +17,8 @@ import {
   FieldSet,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { performedAtFor, toDateInput } from "@/lib/cardio/dates";
+import { performedAtFor } from "@/lib/cardio/dates";
+import { toDateInput } from "@/lib/dates";
 import { MAX_MINUTES } from "@/lib/cardio/schema";
 import {
   cardioTypeLabels,

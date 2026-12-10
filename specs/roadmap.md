@@ -56,11 +56,11 @@ Cada fase es pequeña y entregable por sí sola. `feature-spec` toma la primera 
 
 ## Phase 8: Peso corporal y nutrición
 
-- [ ] Registrar peso (fecha + peso)
-- [ ] Gráfica de evolución del peso
-- [ ] Registro diario de calorías y proteína
-- [ ] Carbohidratos y grasas opcionales
-- [ ] Resumen del día
+- [x] Registrar peso (fecha + peso)
+- [x] Gráfica de evolución del peso
+- [x] Registro diario de calorías y proteína
+- [x] Carbohidratos y grasas opcionales
+- [x] Resumen del día
 
 ## Phase 10: Progreso y Dashboard
 

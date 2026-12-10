@@ -2,7 +2,7 @@
 
 ## 1. Lógica pura + tests
 
-1. `lib/dates.ts`: mover `toDateInput` desde `lib/cardio/dates.ts` (actualizar `cardio-form.tsx` y su spec). Agregar `dayToDate("YYYY-MM-DD")` (medianoche UTC), `dateToDay(Date)` y `formatDay(day)` ("mar, 9 dic", formateado en UTC).
+1. `lib/dates.ts`: mover `toDateInput` desde `lib/cardio/dates.ts` (actualizar `cardio-form.tsx` y su spec). Agregar `dayToDate("YYYY-MM-DD")` (medianoche UTC), `dateToDay(Date)` y `formatDay(day)` ("mié 9 de dic", formateado en UTC).
 2. `lib/dates.ts`: esquema Zod `dayInput(now)` con formato válido, no más de 1 día después de hoy (UTC) y no más de 1 año atrás.
 3. `lib/weight/schema.ts`: `weightInput(now)` con `date` y `weightKg` (20–400, 2 decimales).
 4. `lib/nutrition/schema.ts`: `nutritionInput(now)` con `date`, `calories`, `proteinG`, y `carbsG`/`fatG` opcionales (vacío → `undefined`). Reutilizar el helper `optional` (moverlo a un lugar compartido si se usa en tres sitios).
