@@ -24,6 +24,8 @@ describe("toCsv", () => {
     expect(toCsv(["n"], [["=1+1"], ["+5"], ["-x"], ["@SUM"]])).toBe(
       `${BOM}n\r\n'=1+1\r\n'+5\r\n'-x\r\n'@SUM\r\n`,
     );
+    expect(toCsv(["n"], [["\t=1"]])).toBe(`${BOM}n\r\n'\t=1\r\n`);
+    expect(toCsv(["n"], [["\r=1"]])).toBe(`${BOM}n\r\n"'\r=1"\r\n`);
   });
 
   it("does not touch negative numbers", () => {

@@ -71,6 +71,7 @@ El navegador de Playwright con sesión estaba ocupado por otra sesión. Todo el 
 - [ ] Con otra cuenta: abrir el enlace → "Copiar a mi cuenta" crea una copia privada con mismos días y ejercicios en orden; los ejercicios propios del autor quedan como propios, sin duplicar si ya existía uno con ese nombre
 - [ ] "Dejar de compartir" → el enlace dice "ya no está compartida" y copiar desde una pestaña abierta muestra el error
 - [ ] Mi propia rutina compartida: la página ofrece "Editar", no copiar
+- [ ] Abrir un enlace de rutina compartida sin sesión → login → al entrar se abre la rutina (no el Dashboard)
 - [ ] Claro y oscuro legibles, targets ≥ 44px, sin errores en consola ni en el log del servidor
 
 Ya probado: sin sesión, `/cuenta` y `/exportar/datos.json` → `/login` (307).

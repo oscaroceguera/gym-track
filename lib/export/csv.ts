@@ -1,6 +1,6 @@
 export type CsvCell = string | number | null | undefined;
 
-const FORMULA_START = /^[=+\-@]/;
+const FORMULA_START = /^[=+\-@\t\r]/;
 const NEEDS_QUOTES = /[",\r\n]/;
 
 function cell(value: CsvCell): string {

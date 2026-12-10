@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import * as z from "zod";
 import { authErrorMessage } from "@/lib/auth/errors";
+import { safeNextPath } from "@/lib/auth/routes";
 import { upsertUser } from "@/lib/data/users";
 import { createClient } from "@/lib/supabase/server";
 
@@ -59,7 +60,8 @@ export async function login(
   }
 
   await upsertUser({ id: data.user.id, email: data.user.email });
-  redirect("/");
+  const next = formData.get("next");
+  redirect(safeNextPath(typeof next === "string" ? next : null));
 }
 
 export async function signup(

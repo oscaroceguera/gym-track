@@ -41,11 +41,13 @@ export async function getExportData(
           template: { select: { name: true } },
           exercises: {
             orderBy: { position: "asc" },
-            select: { exercise: exerciseName },
+            select: { exerciseId: true, exercise: exerciseName },
           },
           sets: {
-            orderBy: { position: "asc" },
+            orderBy: [{ position: "asc" }, { createdAt: "asc" }],
             select: {
+              exerciseId: true,
+              position: true,
               weightKg: true,
               reps: true,
               rpe: true,
@@ -106,16 +108,19 @@ export async function getExportData(
       notes: s.notes,
       template: s.template?.name ?? null,
       exercises: s.exercises.map(({ exercise }) => exercise.name),
-      sets: s.sets.map(({ exercise, weightKg, rpe, createdAt, ...set }) => ({
-        exercise: exercise.name,
-        muscleGroup: exercise.muscleGroup,
-        weightKg: weightKg.toNumber(),
-        reps: set.reps,
-        rpe: rpe?.toNumber() ?? null,
-        rir: set.rir,
-        notes: set.notes,
-        createdAt: createdAt.toISOString(),
-      })),
+      sets: byWorkoutOrder(s.sets, s.exercises).map(
+        ({ exercise, weightKg, rpe, createdAt, position, ...set }) => ({
+          exercise: exercise.name,
+          number: position,
+          muscleGroup: exercise.muscleGroup,
+          weightKg: weightKg.toNumber(),
+          reps: set.reps,
+          rpe: rpe?.toNumber() ?? null,
+          rir: set.rir,
+          notes: set.notes,
+          createdAt: createdAt.toISOString(),
+        }),
+      ),
     })),
     cardio: cardio.map((c) => ({
       ...c,
@@ -131,4 +136,14 @@ export async function getExportData(
       ...n,
     })),
   };
+}
+
+/** Sets grouped by the workout's exercise order; `position` numbers sets within each exercise. */
+function byWorkoutOrder<T extends { exerciseId: string; position: number }>(
+  sets: T[],
+  exercises: { exerciseId: string }[],
+): T[] {
+  const order = new Map(exercises.map((e, index) => [e.exerciseId, index]));
+  const rank = (set: T) => order.get(set.exerciseId) ?? exercises.length;
+  return [...sets].sort((a, b) => rank(a) - rank(b) || a.position - b.position);
 }

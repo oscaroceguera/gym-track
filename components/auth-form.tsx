@@ -31,7 +31,14 @@ const MODES = {
   },
 } as const;
 
-export function AuthForm({ mode }: { mode: keyof typeof MODES }) {
+export function AuthForm({
+  mode,
+  next,
+}: {
+  mode: keyof typeof MODES;
+  /** Where to go after login (validated on the server). */
+  next?: string;
+}) {
   const config = MODES[mode];
   const [state, formAction, pending] = useActionState<AuthFormState, FormData>(
     config.action,
@@ -41,6 +48,7 @@ export function AuthForm({ mode }: { mode: keyof typeof MODES }) {
 
   return (
     <form action={formAction} noValidate className="flex flex-col gap-6">
+      {next && <input type="hidden" name="next" value={next} />}
       <FieldGroup>
         <Field data-invalid={!!fieldErrors?.email}>
           <FieldLabel htmlFor="email">Email</FieldLabel>

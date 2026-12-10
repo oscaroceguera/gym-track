@@ -27,6 +27,8 @@ export type ExportData = {
     sets: {
       exercise: string;
       muscleGroup: MuscleGroup;
+      /** 1-based set number within its exercise in that workout. */
+      number: number;
       weightKg: number;
       reps: number;
       rpe: number | null;
@@ -54,7 +56,7 @@ export type ExportData = {
 
 export type CsvTable = { headers: string[]; rows: CsvCell[][] };
 
-/** One row per set; sets are numbered per exercise within each workout, in logged order. */
+/** One row per set, in the order of the export (grouped by exercise within each workout). */
 export function setRows({ sessions }: ExportData): CsvTable {
   return {
     headers: [
@@ -68,24 +70,19 @@ export function setRows({ sessions }: ExportData): CsvTable {
       "RIR",
       "Notas",
     ],
-    rows: sessions.flatMap((session) => {
-      const count = new Map<string, number>();
-      return session.sets.map((set) => {
-        const number = (count.get(set.exercise) ?? 0) + 1;
-        count.set(set.exercise, number);
-        return [
-          session.startedAt,
-          set.exercise,
-          muscleGroupLabels[set.muscleGroup],
-          number,
-          set.weightKg,
-          set.reps,
-          set.rpe,
-          set.rir,
-          set.notes,
-        ];
-      });
-    }),
+    rows: sessions.flatMap((session) =>
+      session.sets.map((set) => [
+        session.startedAt,
+        set.exercise,
+        muscleGroupLabels[set.muscleGroup],
+        set.number,
+        set.weightKg,
+        set.reps,
+        set.rpe,
+        set.rir,
+        set.notes,
+      ]),
+    ),
   };
 }
 

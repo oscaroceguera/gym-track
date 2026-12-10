@@ -11,6 +11,13 @@ async function ConfirmedNotice({ searchParams }: PageProps<"/login">) {
   );
 }
 
+async function LoginForm({ searchParams }: PageProps<"/login">) {
+  const { next } = await searchParams;
+  return (
+    <AuthForm mode="login" next={typeof next === "string" ? next : undefined} />
+  );
+}
+
 export default function LoginPage(props: PageProps<"/login">) {
   return (
     <section className="flex flex-col gap-6">
@@ -18,7 +25,10 @@ export default function LoginPage(props: PageProps<"/login">) {
       <Suspense>
         <ConfirmedNotice {...props} />
       </Suspense>
-      <AuthForm mode="login" />
+      {/* searchParams are per request; the plain form shows meanwhile. */}
+      <Suspense fallback={<AuthForm mode="login" />}>
+        <LoginForm {...props} />
+      </Suspense>
     </section>
   );
 }
