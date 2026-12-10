@@ -29,7 +29,7 @@ export function VolumeChart({ rows }: { rows: readonly VolumeRow[] }) {
   if (groups.length === 0) {
     return (
       <p className={box}>
-        Termina un entreno con sets para ver tu volumen semanal.
+        Termina un entreno con sets con peso para ver tu volumen semanal.
       </p>
     );
   }

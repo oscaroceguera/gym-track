@@ -55,7 +55,8 @@ export async function listRecentPRs(
   limit = 5,
 ): Promise<RecentPR[]> {
   const rows = await db.set.findMany({
-    where: { userId, id: { in: [...prs.keys()] } },
+    // `getPRs` lists PRs oldest first, so the newest are at the end.
+    where: { userId, id: { in: [...prs.keys()].slice(-limit) } },
     orderBy: [{ session: { startedAt: "desc" } }, { position: "desc" }],
     take: limit,
     select: {
