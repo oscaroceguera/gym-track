@@ -64,8 +64,8 @@ Cada fase es pequeña y entregable por sí sola. `feature-spec` toma la primera 
 
 ## Phase 10: Progreso y Dashboard
 
-- [ ] Gráfica de volumen por semana y por músculo (cálculo con tests)
-- [ ] Dashboard con resumen: último entreno, peso, nutrición del día, PRs recientes
+- [x] Gráfica de volumen por semana y por músculo (cálculo con tests)
+- [x] Dashboard con resumen: último entreno, peso, nutrición del día, PRs recientes
 
 ## Phase 11: PWA instalable
 

@@ -37,7 +37,7 @@ const fields: {
 ];
 
 /** "2200 kcal · 150 g proteína", plus carbs and fat when logged. */
-function summary(entry: NutritionEntry) {
+export function nutritionSummary(entry: NutritionEntry) {
   return fields
     .filter(({ name }) => entry[name] !== null)
     .map(({ name, unit }) => `${entry[name]} ${unit}`)
@@ -147,7 +147,7 @@ export function NutritionTracker({ entries }: { entries: NutritionEntry[] }) {
         selected={day}
         onSelect={pick}
       >
-        {summary}
+        {nutritionSummary}
       </RecentDays>
     </>
   );

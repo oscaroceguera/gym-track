@@ -18,13 +18,13 @@ No incluye: rango de semanas configurable, volumen de cardio, gráficas en el da
 
 Sin migración. Se lee de `Set` (+ `WorkoutSession.startedAt/endedAt`, `Exercise.muscleGroup`), `WeightLog`, `NutritionLog`.
 
-| Dato               | Regla                                                                                   |
-| ------------------ | --------------------------------------------------------------------------------------- |
-| Volumen de un set  | `weightKg × reps` (kg)                                                                  |
-| Semana             | Lunes (zona del navegador) en `"YYYY-MM-DD"`                                            |
-| Sesiones contadas  | Solo con `endedAt`; fecha = `startedAt`                                                 |
-| PR reciente        | Sets que `getPRs` marca como PR, ordenados por fecha del entreno (más reciente primero) |
-| Todas las consultas | Filtran por el `userId` autenticado                                                    |
+| Dato                | Regla                                                                                   |
+| ------------------- | --------------------------------------------------------------------------------------- |
+| Volumen de un set   | `weightKg × reps` (kg)                                                                  |
+| Semana              | Lunes (zona del navegador) en `"YYYY-MM-DD"`                                            |
+| Sesiones contadas   | Solo con `endedAt`; fecha = `startedAt`                                                 |
+| PR reciente         | Sets que `getPRs` marca como PR, ordenados por fecha del entreno (más reciente primero) |
+| Todas las consultas | Filtran por el `userId` autenticado                                                     |
 
 ## Decisions
 

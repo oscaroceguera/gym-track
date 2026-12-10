@@ -29,3 +29,12 @@ Ya probado: id inventado → 404; sesión finalizada → `/entrenamientos`.
 - [ ] El selector de fecha nativo en el celular respeta el máximo (hoy) y la fecha no se corre un día
 
 Ya probado: sin sesión, `/progreso` → `/login`.
+
+## Phase 10 — Progreso y Dashboard
+
+- [ ] "PRs recientes" con PRs reales: muestra los últimos 5 con su tipo y enlaza al entreno (la cuenta de prueba no tenía PRs)
+- [ ] Un entreno activo (sin finalizar) no cuenta en el volumen semanal (lo filtra `endedAt not null`, no se probó a mano)
+- [ ] Cuenta sin datos: cada tarjeta del dashboard muestra su mensaje vacío y su acción (solo se vio la de PRs)
+- [ ] Un entreno del domingo en la noche cae en la semana correcta en el celular (zona del navegador)
+
+Ya probado: dashboard y `/progreso` a 375px en claro y oscuro, filtro por músculo, enlaces de las tarjetas, sin errores en consola ni en el log de dev.
