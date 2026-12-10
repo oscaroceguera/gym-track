@@ -38,3 +38,10 @@ Ya probado: sin sesión, `/progreso` → `/login`.
 - [ ] Un entreno del domingo en la noche cae en la semana correcta en el celular (zona del navegador)
 
 Ya probado: dashboard y `/progreso` a 375px en claro y oscuro, filtro por músculo, enlaces de las tarjetas, sin errores en consola ni en el log de dev.
+
+## Phase 11 — PWA instalable
+
+- [ ] Celular real (Android e iOS): instalar desde el menú del navegador ("Instalar app" / "Agregar a inicio"), ícono correcto y abre en modo standalone en `/` (necesita el deploy en HTTPS)
+- [ ] Con el SW activo (`pnpm build && pnpm start`): iniciar sesión, cerrar sesión y registrar un set siguen funcionando (el SW no toca POST ni respuestas RSC, pero no se probó con sesión)
+
+Ya probado (Chromium headless, `pnpm start`): manifest e íconos sin sesión (200), SW activo y controlando, Cache Storage solo con `/offline` + íconos + `/_next/static`, página "Sin conexión" offline con estilos en claro y oscuro, "Reintentar" recupera la página, cambiar `CACHE_VERSION` borra el caché viejo, `Page.getInstallabilityErrors` vacío, y en `pnpm dev` no se registra SW.

@@ -69,9 +69,9 @@ Cada fase es pequeña y entregable por sí sola. `feature-spec` toma la primera 
 
 ## Phase 11: PWA instalable
 
-- [ ] `app/manifest.ts` e íconos
-- [ ] Service worker con caché del app shell
-- [ ] Verificar instalación en el celular
+- [x] `app/manifest.ts` e íconos
+- [x] Service worker con caché del app shell
+- [x] Verificar instalación en el celular (criterios en Chrome; celular real en `qa-pendiente.md`)
 
 ## Phase 12: Offline
 
