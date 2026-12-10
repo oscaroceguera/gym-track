@@ -63,7 +63,7 @@ Run verbose work (full build, whole test suite, wide searches) in a subagent and
 - **Ownership:** every user-owned table has `userId`. Every Prisma query filters by the authenticated user's id; never accept `userId` from the client. Enable Supabase RLS as defense in depth, but do not rely on it for Prisma queries (Prisma connects as a privileged role).
 - **Data layer:** keep Prisma calls in a server-only data module (e.g. `lib/data/*`, importing `server-only`), not inside components.
 - **Secrets:** `SUPABASE_SERVICE_ROLE_KEY` and `DATABASE_URL` are server-only. Only `NEXT_PUBLIC_*` vars may reach the client. Never commit `.env*` files (keep `.env.example` updated).
-- **Offline:** workouts logged offline are queued in IndexedDB with a client-generated id (idempotent sync) and synced when back online. Server must accept replays without duplicating sets.
+- **Offline:** set changes (save/delete) always go through the IndexedDB queue in `lib/offline/` (`queue.ts` pure logic with tests, `store.ts` IndexedDB, `sync.ts` flush), one op per client-generated set id, and reach the server through `syncSetsAction`, which upserts/deletes by id so replays never duplicate sets. `components/offline-sync.tsx` (app layout) flushes and shows the offline/pending banner. Only sets work offline; starting, finishing, exercises and cardio need the network.
 
 ## UI rules
 
@@ -87,6 +87,7 @@ Run verbose work (full build, whole test suite, wide searches) in a subagent and
 - Next.js docs for this exact version: `node_modules/next/dist/docs/` (see `app/guides/progressive-web-apps.md`, `app/guides/offline-support.md`, `app/guides/authentication.md`, `app/api-reference/file-conventions/proxy.md`).
 - Project skills in `.agents/skills/` (symlinked into `.claude/skills/`): `supabase`, `shadcn-ui`, `recharts`, `service-worker`, `pwa-development`, `nextjs-developer`, `tailwind-design-system`, `sdd-constitution`, `feature-spec`, `improve-harness` (harness fixes after a phase). Load the matching skill before working in its area.
 - Path-scoped rules: `.claude/rules/tests.md` ↔ `.cursor/rules/tests.mdc` (test conventions).
+- Signed-in browser QA: use the Playwright MCP's persistent profile (already signed in) against `pnpm build && pnpm start`. If it answers "Browser is already in use", ask the user to close the other session; do not use `--isolated` (no session) and do not look for credentials in `.env*`. Move a check to `specs/qa-pendiente.md` only if the user cannot free the browser.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

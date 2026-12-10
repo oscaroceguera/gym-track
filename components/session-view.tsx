@@ -1,7 +1,12 @@
 "use client";
 
 import { HeartPulse, Plus, X } from "lucide-react";
-import { useActionState, useState, useTransition } from "react";
+import {
+  useActionState,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+} from "react";
 import {
   addExerciseAction,
   deleteSessionAction,
@@ -17,14 +22,24 @@ import { SetForm } from "@/components/set-form";
 import { SetSummary } from "@/components/set-summary";
 import { Button } from "@/components/ui/button";
 import { formatCardio } from "@/lib/cardio/format";
+import { mergeSets } from "@/lib/offline/queue";
+import {
+  dropOps,
+  getServerSnapshot,
+  getSnapshot,
+  subscribe,
+} from "@/lib/offline/store";
+import { flush } from "@/lib/offline/sync";
 import type { CardioItem } from "@/lib/data/cardio";
 import type { SessionDetail } from "@/lib/data/workouts";
 import { muscleGroupLabels } from "@/lib/exercises/muscle-groups";
 import type { ExerciseItem } from "@/lib/exercises/search";
 import { formatSet } from "@/lib/workouts/format";
+import { prefillSet } from "@/lib/workouts/prefill";
 import { cn } from "@/lib/utils";
 
 type Props = {
+  userId: string;
   session: SessionDetail;
   /** Catalog plus the user's own exercises, to add from. */
   exercises: ExerciseItem[];
@@ -33,7 +48,7 @@ type Props = {
 const setsLabel = (n: number) => (n === 1 ? "1 set" : `${n} sets`);
 
 /** The active workout: one exercise open at a time, with its sets and the next-set form. */
-export function SessionView({ session, exercises }: Props) {
+export function SessionView({ userId, session, exercises }: Props) {
   const [selectedId, setSelectedId] = useState(
     session.exercises[0]?.exercise.id,
   );
@@ -42,6 +57,20 @@ export function SessionView({ session, exercises }: Props) {
   // undefined = closed; "new" = logging; otherwise the cardio being edited.
   const [cardioSheet, setCardioSheet] = useState<"new" | CardioItem>();
   const [, startTransition] = useTransition();
+  const { ops } = useSyncExternalStore(
+    subscribe,
+    getSnapshot,
+    getServerSnapshot,
+  );
+  // The server's sets plus the changes still on the phone.
+  const sessionExercises = session.exercises.map((e) => {
+    const sets = mergeSets(e.sets, ops, session.id, e.exercise.id);
+    return {
+      ...e,
+      sets,
+      prefill: sets.length ? prefillSet(sets, null) : e.prefill,
+    };
+  });
 
   // Falls back to the first exercise when the open one is removed.
   const openId = session.exercises.some((e) => e.exercise.id === selectedId)
@@ -62,16 +91,18 @@ export function SessionView({ session, exercises }: Props) {
       )}
 
       <ol className="flex flex-col gap-3">
-        {session.exercises.map(({ exercise, sets, prefill }) => {
+        {sessionExercises.map(({ exercise, sets, prefill }) => {
           const open = exercise.id === openId;
           const editing = open
             ? sets.find((s) => s.id === editingSetId)
             : undefined;
-          const remove = removeExerciseAction.bind(
-            null,
-            session.id,
-            exercise.id,
-          );
+          const remove = async () => {
+            await removeExerciseAction(session.id, exercise.id);
+            await dropOps(
+              (op) =>
+                op.sessionId === session.id && op.exerciseId === exercise.id,
+            );
+          };
           return (
             <li
               key={exercise.id}
@@ -132,7 +163,7 @@ export function SessionView({ session, exercises }: Props) {
                           <button
                             type="button"
                             aria-pressed={set.id === editingSetId}
-                            aria-label={`Editar set ${index + 1}: ${formatSet(set)}${set.pr ? ", récord personal" : ""}`}
+                            aria-label={`Editar set ${index + 1}: ${formatSet(set)}${set.pr ? ", récord personal" : ""}${set.pending ? ", pendiente de sincronizar" : ""}`}
                             onClick={() => setEditingSetId(set.id)}
                             className={cn(
                               "flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
@@ -148,6 +179,7 @@ export function SessionView({ session, exercises }: Props) {
                   <SetForm
                     // Remount after each save so the form starts from the new prefill.
                     key={editing ? `edit-${editing.id}` : `new-${sets.length}`}
+                    userId={userId}
                     sessionId={session.id}
                     exerciseId={exercise.id}
                     initial={editing ?? prefill}
@@ -216,17 +248,21 @@ export function SessionView({ session, exercises }: Props) {
         title="¿Descartar el entreno?"
         description="Se borran todos sus sets y cardio. No se puede deshacer."
         confirmLabel="Descartar"
-        action={deleteSessionAction.bind(null, session.id, "workout")}
+        action={async () => {
+          await dropOps((op) => op.sessionId === session.id);
+          await deleteSessionAction(session.id, "workout");
+        }}
       >
         Descartar entreno
       </ConfirmDialog>
 
       <FinishButton
         // Remount when sets or cardio change so a stale "empty" error goes away.
-        key={session.exercises.reduce(
+        key={sessionExercises.reduce(
           (n, e) => n + e.sets.length,
           session.cardio.length,
         )}
+        userId={userId}
         sessionId={session.id}
       />
 
@@ -260,11 +296,23 @@ export function SessionView({ session, exercises }: Props) {
   );
 }
 
-function FinishButton({ sessionId }: { sessionId: string }) {
-  const [state, action, pending] = useActionState<FinishState>(
-    finishSessionAction.bind(null, sessionId),
-    {},
-  );
+function FinishButton({
+  userId,
+  sessionId,
+}: {
+  userId: string;
+  sessionId: string;
+}) {
+  const [state, action, pending] = useActionState<FinishState>(async () => {
+    if (!navigator.onLine) return { error: "Conéctate para finalizar." };
+    await flush(userId);
+    if (getSnapshot().ops.some((op) => op.sessionId === sessionId)) {
+      return {
+        error: "Hay sets sin sincronizar. Conéctate para finalizar.",
+      };
+    }
+    return finishSessionAction(sessionId);
+  }, {});
   return (
     <form
       action={action}

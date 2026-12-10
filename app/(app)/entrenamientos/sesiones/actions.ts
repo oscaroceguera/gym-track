@@ -14,18 +14,8 @@ import {
   saveSet,
   startSession,
 } from "@/lib/data/workouts";
+import { MAX_SYNC_OPS, type SyncResult } from "@/lib/offline/queue";
 import { setInput } from "@/lib/workouts/schema";
-
-export type SetFormState = {
-  fieldErrors?: {
-    weightKg?: string;
-    reps?: string;
-    rpe?: string;
-    rir?: string;
-    notes?: string;
-  };
-  error?: string;
-};
 
 export type FinishState = { error?: string };
 
@@ -63,48 +53,36 @@ export async function removeExerciseAction(
   refresh();
 }
 
-export async function saveSetAction(
-  _prev: SetFormState,
-  formData: FormData,
-): Promise<SetFormState> {
-  const user = await requireUser();
-  const field = (name: string) => formData.get(name) ?? "";
-  const result = setInput.safeParse({
-    id: field("id"),
-    sessionId: field("sessionId"),
-    exerciseId: field("exerciseId"),
-    weightKg: field("weightKg"),
-    reps: field("reps"),
-    rpe: field("rpe"),
-    rir: field("rir"),
-    notes: field("notes"),
-  });
-  if (!result.success) {
-    const { fieldErrors } = z.flattenError(result.error);
-    if (fieldErrors.id || fieldErrors.sessionId || fieldErrors.exerciseId) {
-      return { error: NOT_FOUND };
-    }
-    return {
-      fieldErrors: {
-        weightKg: fieldErrors.weightKg?.[0],
-        reps: fieldErrors.reps?.[0],
-        rpe: fieldErrors.rpe?.[0],
-        rir: fieldErrors.rir?.[0],
-        notes: fieldErrors.notes?.[0],
-      },
-    };
-  }
-  if (!(await saveSet(user.id, result.data))) return { error: NOT_FOUND };
-  refresh();
-  return {};
-}
+const setOp = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("save"), set: setInput }),
+  z.object({ kind: z.literal("delete"), id: uuid }),
+]);
 
-export async function deleteSetAction(id: string) {
+/**
+ * Applies the phone's pending set changes in order. Replays are safe: sets are upserted and
+ * deleted by their client id. An op that is invalid or whose workout is no longer active
+ * comes back "rejected"; one without a readable id is left out (the client keeps it).
+ */
+export async function syncSetsAction(ops: unknown[]): Promise<SyncResult[]> {
   const user = await requireUser();
-  const parsed = uuid.safeParse(id);
-  if (!parsed.success) return;
-  await deleteSet(user.id, parsed.data);
-  refresh();
+  const results: SyncResult[] = [];
+  for (const raw of ops.slice(0, MAX_SYNC_OPS)) {
+    const op = setOp.safeParse(raw);
+    if (!op.success) {
+      const id = uuid.safeParse((raw as { id?: unknown } | null)?.id);
+      if (id.success) results.push({ id: id.data, status: "rejected" });
+      continue;
+    }
+    if (op.data.kind === "delete") {
+      await deleteSet(user.id, op.data.id);
+      results.push({ id: op.data.id, status: "ok" });
+    } else {
+      const saved = await saveSet(user.id, op.data.set);
+      results.push({ id: op.data.set.id, status: saved ? "ok" : "rejected" });
+    }
+  }
+  if (results.length) refresh();
+  return results;
 }
 
 export async function finishSessionAction(id: string): Promise<FinishState> {

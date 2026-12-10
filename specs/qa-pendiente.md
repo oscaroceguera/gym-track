@@ -45,3 +45,16 @@ Ya probado: dashboard y `/progreso` a 375px en claro y oscuro, filtro por múscu
 - [ ] Con el SW activo (`pnpm build && pnpm start`): iniciar sesión, cerrar sesión y registrar un set siguen funcionando (el SW no toca POST ni respuestas RSC, pero no se probó con sesión)
 
 Ya probado (Chromium headless, `pnpm start`): manifest e íconos sin sesión (200), SW activo y controlando, Cache Storage solo con `/offline` + íconos + `/_next/static`, página "Sin conexión" offline con estilos en claro y oscuro, "Reintentar" recupera la página, cambiar `CACHE_VERSION` borra el caché viejo, `Page.getInstallabilityErrors` vacío, y en `pnpm dev` no se registra SW.
+
+## Phase 12 — Offline
+
+Todo el recorrido manual de `specs/2026-12-09-offline/validation.md` (con `pnpm build && pnpm start`, sesión iniciada y DevTools › Network › Offline):
+
+- [ ] Sin red: registrar 3 sets, editar uno y borrar otro → marcados como pendientes, prefill del último set, banner "Sin conexión" con el contador
+- [ ] Al volver la red se sincronizan solos, en orden y sin duplicados (historial / BD); el contador llega a 0
+- [ ] Sin red + recargar → `/offline`; con red, abrir cualquier página → la cola se vacía
+- [ ] Dos pestañas o sincronizar dos veces → sin duplicados
+- [ ] Finalizar sin red → "Conéctate para finalizar."; con sets pendientes → "Hay sets sin sincronizar…"; con red → finaliza
+- [ ] Con red, guardar un set se ve igual que antes (sin parpadeo del banner)
+- [ ] Banner y marca de pendiente en claro y oscuro a 375px; sin errores en consola ni en el log del servidor
+- [ ] Celular real: modo avión a mitad del entreno, registrar sets, volver la señal
