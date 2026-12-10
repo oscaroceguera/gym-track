@@ -22,3 +22,10 @@ Ya probado: id inventado → 404; sesión finalizada → `/entrenamientos`.
 - [ ] Sin sesión, `/entrenamientos/historial` → `/login` (navegador sin sesión)
 - [ ] Paginación con más de 20 elementos reales (se probó con tamaño de página 2)
 - [ ] Al agregar un ejercicio, un tap mientras la hoja todavía se está abriendo agregó un ejercicio distinto (visto con Playwright); revisar en el celular
+
+## Phase 8 — Peso corporal y nutrición
+
+- [ ] Los registros de peso y nutrición de **otro usuario** no aparecen en `/progreso` ni en `/nutricion` (necesita una segunda cuenta; todas las consultas filtran por `userId`)
+- [ ] El selector de fecha nativo en el celular respeta el máximo (hoy) y la fecha no se corre un día
+
+Ya probado: sin sesión, `/progreso` → `/login`.
