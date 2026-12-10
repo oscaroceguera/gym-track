@@ -40,10 +40,12 @@ export function ShareTemplate({
     if (navigator.share) {
       try {
         await navigator.share({ title: name, url });
-      } catch {
-        // Closing the share sheet is not an error.
+        return;
+      } catch (error) {
+        // Closing the share sheet is not an error; anything else falls back to copying.
+        if (error instanceof DOMException && error.name === "AbortError")
+          return;
       }
-      return;
     }
     try {
       await navigator.clipboard.writeText(url);

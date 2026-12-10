@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as z from "zod";
 import { requireUser } from "@/lib/auth/session";
@@ -70,14 +71,14 @@ export async function setTemplateSharedAction(
 ): Promise<{ error?: string }> {
   const user = await requireUser();
   const parsed = templateId.safeParse(id);
-  const saved =
-    parsed.success &&
-    (await setTemplateVisibility(
-      user.id,
-      parsed.data,
-      shared ? "PUBLIC" : "PRIVATE",
-    ));
-  return saved ? {} : { error: NOT_FOUND };
+  if (!parsed.success) return { error: NOT_FOUND };
+  const visibility = shared ? "PUBLIC" : "PRIVATE";
+  if (!(await setTemplateVisibility(user.id, parsed.data, visibility))) {
+    return { error: NOT_FOUND };
+  }
+  // Back/forward must not restore the old share state.
+  revalidatePath(`/entrenamientos/rutinas/${parsed.data}`);
+  return {};
 }
 
 export async function copySharedTemplateAction(

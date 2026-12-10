@@ -7,8 +7,14 @@ import {
   type ExportData,
 } from "@/lib/export/rows";
 
-const set = (exercise: string, weightKg: number, extra = {}) => ({
+const set = (
+  exercise: string,
+  number: number,
+  weightKg: number,
+  extra = {},
+) => ({
   exercise,
+  number,
   muscleGroup: "CHEST" as const,
   weightKg,
   reps: 8,
@@ -33,9 +39,9 @@ const data: ExportData = {
       template: null,
       exercises: ["Press banca", "Aperturas"],
       sets: [
-        set("Press banca", 60),
-        set("Aperturas", 12),
-        set("Press banca", 62.5, { rpe: 8.5, rir: 1, notes: "bien" }),
+        set("Press banca", 1, 60),
+        set("Press banca", 2, 62.5, { rpe: 8.5, rir: 1, notes: "bien" }),
+        set("Aperturas", 1, 12),
       ],
     },
     {
@@ -44,7 +50,7 @@ const data: ExportData = {
       notes: null,
       template: null,
       exercises: ["Press banca"],
-      sets: [set("Press banca", 65)],
+      sets: [set("Press banca", 1, 65)],
     },
   ],
   cardio: [
@@ -69,7 +75,7 @@ const data: ExportData = {
 };
 
 describe("setRows", () => {
-  it("numbers sets per exercise within each workout and leaves optionals empty", () => {
+  it("keeps the export order and set numbers and leaves optionals empty", () => {
     const { headers, rows } = setRows(data);
     expect(headers[0]).toBe("Fecha");
     expect(rows).toEqual([
@@ -86,17 +92,6 @@ describe("setRows", () => {
       ],
       [
         "2026-12-01T09:30:00.000Z",
-        "Aperturas",
-        "Pecho",
-        1,
-        12,
-        8,
-        null,
-        null,
-        null,
-      ],
-      [
-        "2026-12-01T09:30:00.000Z",
         "Press banca",
         "Pecho",
         2,
@@ -105,6 +100,17 @@ describe("setRows", () => {
         8.5,
         1,
         "bien",
+      ],
+      [
+        "2026-12-01T09:30:00.000Z",
+        "Aperturas",
+        "Pecho",
+        1,
+        12,
+        8,
+        null,
+        null,
+        null,
       ],
       [
         "2026-12-03T09:30:00.000Z",

@@ -122,7 +122,8 @@ export async function setTemplateVisibility(
 /**
  * Copies a shared routine into the user's account as a private routine.
  * Catalog exercises are reused; the author's own exercises are matched by name
- * against the user's catalog + own exercises, or created. Null if not shared.
+ * against the user's catalog + own exercises, or created. Copying their own
+ * routine duplicates it. Null if not shared.
  */
 export async function copySharedTemplate(
   userId: string,
@@ -130,7 +131,7 @@ export async function copySharedTemplate(
 ): Promise<string | null> {
   return db.$transaction(async (tx) => {
     const template = await tx.workoutTemplate.findFirst({
-      where: { id, visibility: "PUBLIC", NOT: { userId } },
+      where: { id, OR: [{ visibility: "PUBLIC" }, { userId }] },
       select: templateSelect,
     });
     if (!template) return null;

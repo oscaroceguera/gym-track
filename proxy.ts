@@ -6,8 +6,14 @@ export async function proxy(request: NextRequest) {
   const { response, claims } = await updateSession(request);
   const { pathname } = request.nextUrl;
 
-  if (!claims && !isPublicPath(pathname))
-    return redirectTo("/login", request, response);
+  if (!claims && !isPublicPath(pathname)) {
+    // A download must not save the login page as the file.
+    if (pathname.startsWith("/exportar/"))
+      return new NextResponse("Inicia sesión", { status: 401 });
+    // Keep deep links (e.g. a shared routine) across login.
+    const next = encodeURIComponent(pathname + request.nextUrl.search);
+    return redirectTo(`/login?next=${next}`, request, response);
+  }
   if (claims && isAuthPage(pathname)) return redirectTo("/", request, response);
   return response;
 }
