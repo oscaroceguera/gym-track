@@ -11,7 +11,11 @@ export function isAuthPage(pathname: string) {
 
 /** Routes reachable without a session. */
 export function isPublicPath(pathname: string) {
-  return isAuthPage(pathname) || matches(pathname, "/auth");
+  return (
+    isAuthPage(pathname) ||
+    matches(pathname, "/auth") ||
+    matches(pathname, "/offline")
+  );
 }
 
 /** Only same-origin relative paths; anything else falls back to "/" (no open redirects). */

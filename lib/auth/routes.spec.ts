@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 import { isAuthPage, isPublicPath, safeNextPath } from "./routes";
 
 describe("isPublicPath", () => {
-  it.each(["/login", "/registro", "/auth/confirm"])("%s is public", (path) => {
-    expect(isPublicPath(path)).toBe(true);
-  });
+  it.each(["/login", "/registro", "/auth/confirm", "/offline"])(
+    "%s is public",
+    (path) => {
+      expect(isPublicPath(path)).toBe(true);
+    },
+  );
 
   it.each(["/", "/progreso", "/loginx", "/authx", "/entrenamientos/1"])(
     "%s needs a session",
