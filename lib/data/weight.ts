@@ -31,6 +31,18 @@ export async function listWeight(userId: string): Promise<WeightEntry[]> {
   }));
 }
 
+/** The most recent weight, or null. */
+export async function getLatestWeight(
+  userId: string,
+): Promise<WeightEntry | null> {
+  const row = await db.weightLog.findFirst({
+    where: { userId },
+    orderBy: { date: "desc" },
+    select: { date: true, weightKg: true },
+  });
+  return row && { day: dateToDay(row.date), weightKg: row.weightKg.toNumber() };
+}
+
 export async function deleteWeight(userId: string, day: string) {
   await db.weightLog.deleteMany({ where: { userId, date: dayToDate(day) } });
 }

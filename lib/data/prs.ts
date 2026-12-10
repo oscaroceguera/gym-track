@@ -37,3 +37,43 @@ export async function getPRs(
     ]),
   );
 }
+
+export type RecentPR = {
+  id: string;
+  kind: PRKind;
+  sessionId: string;
+  exerciseName: string;
+  weightKg: number;
+  reps: number;
+  date: Date;
+};
+
+/** The newest `limit` PRs (by workout date); `prs` from `getPRs`. */
+export async function listRecentPRs(
+  userId: string,
+  prs: Map<string, SetPR>,
+  limit = 5,
+): Promise<RecentPR[]> {
+  const rows = await db.set.findMany({
+    where: { userId, id: { in: [...prs.keys()] } },
+    orderBy: [{ session: { startedAt: "desc" } }, { position: "desc" }],
+    take: limit,
+    select: {
+      id: true,
+      sessionId: true,
+      weightKg: true,
+      reps: true,
+      exercise: { select: { name: true } },
+      session: { select: { startedAt: true } },
+    },
+  });
+  return rows.map((row) => ({
+    id: row.id,
+    kind: prs.get(row.id)!.kind,
+    sessionId: row.sessionId,
+    exerciseName: row.exercise.name,
+    weightKg: row.weightKg.toNumber(),
+    reps: row.reps,
+    date: row.session.startedAt,
+  }));
+}

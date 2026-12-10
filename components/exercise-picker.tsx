@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MuscleChips } from "@/components/muscle-chips";
 import { Input } from "@/components/ui/input";
 import {
   muscleGroupLabels,
@@ -22,9 +23,6 @@ type Props = {
   excludeIds?: string[];
 };
 
-const chip =
-  "inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
-
 export function ExercisePicker({
   exercises: all,
   onSelect,
@@ -41,11 +39,6 @@ export function ExercisePicker({
     filterExercises(exercises, { query, muscleGroup }),
   );
 
-  const chips: { label: string; value?: MuscleGroup }[] = [
-    { label: "Todos" },
-    ...groups.map((value) => ({ label: muscleGroupLabels[value], value })),
-  ];
-
   return (
     <div className="flex flex-col gap-4">
       <Input
@@ -57,31 +50,11 @@ export function ExercisePicker({
         className="h-12"
       />
 
-      <div
-        role="group"
-        aria-label="Grupo muscular"
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1"
-      >
-        {chips.map(({ label, value }) => {
-          const active = muscleGroup === value;
-          return (
-            <button
-              key={label}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setMuscleGroup(value)}
-              className={cn(
-                chip,
-                active
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "text-muted-foreground",
-              )}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </div>
+      <MuscleChips
+        groups={groups}
+        value={muscleGroup}
+        onChange={setMuscleGroup}
+      />
 
       <div aria-live="polite">
         {results.length === 0 ? (
