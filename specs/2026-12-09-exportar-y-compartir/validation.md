@@ -2,11 +2,13 @@
 
 ## Automated
 
-- [ ] `lib/export/csv.spec.ts`: BOM y encabezados; comas, comillas y saltos de línea escapados; `null` → vacío; celdas que empiezan con `= + - @` prefijadas con `'`; números negativos no se rompen en columnas numéricas (solo texto lleva guardia)
-- [ ] `lib/export/rows.spec.ts`: filas de sets (fecha, ejercicio, nº de set, opcionales vacíos), cardio, peso y nutrición con fechas ISO
-- [ ] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm format:check` y `pnpm dupes` en verde
+- [x] `lib/export/csv.spec.ts`: BOM y encabezados; comas, comillas y saltos de línea escapados; `null` → vacío; celdas que empiezan con `= + - @` prefijadas con `'`; números negativos no se rompen en columnas numéricas (solo texto lleva guardia)
+- [x] `lib/export/rows.spec.ts`: filas de sets (fecha, ejercicio, nº de set, opcionales vacíos), cardio, peso y nutrición con fechas ISO
+- [x] `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm format:check` y `pnpm dupes` en verde
 
 ## Manual (`pnpm build && pnpm start`, Chrome a 375px, con sesión)
+
+No probado con sesión (navegador de Playwright ocupado): todo va a `specs/qa-pendiente.md`. Ya probado: sin sesión, `/cuenta` y `/exportar/datos.json` → `/login`.
 
 - [ ] Dashboard → "Cuenta" → `/cuenta`; cada botón descarga su archivo con el nombre correcto
 - [ ] JSON contiene ejercicios propios, rutinas, entrenos con sets, cardio, peso y nutrición, y nada de otro usuario
@@ -20,7 +22,7 @@
 
 ## Tono
 
-- [ ] Copy en español, tuteo, frases cortas
+- [x] Copy en español, tuteo, frases cortas
 
 ## Definition of done
 

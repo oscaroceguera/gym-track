@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import * as z from "zod";
 import { DeleteTemplateButton } from "@/components/delete-template-button";
+import { ShareTemplate } from "@/components/share-template";
 import { TemplateEditor } from "@/components/template-editor";
 import { requireUser } from "@/lib/auth/session";
 import { listExercises } from "@/lib/data/exercises";
@@ -20,6 +21,11 @@ async function EditTemplate({ params }: { params: Promise<{ id: string }> }) {
   return (
     <>
       <TemplateEditor exercises={exercises} template={template} />
+      <ShareTemplate
+        id={template.id}
+        name={template.name}
+        initiallyShared={template.visibility === "PUBLIC"}
+      />
       <DeleteTemplateButton id={template.id} name={template.name} />
     </>
   );

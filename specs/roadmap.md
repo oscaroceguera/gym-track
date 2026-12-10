@@ -81,7 +81,7 @@ Cada fase es pequeña y entregable por sí sola. `feature-spec` toma la primera 
 
 ## Phase 13: Exportar datos y compartir rutinas
 
-- [ ] Exportar todos los datos del usuario en JSON
-- [ ] Exportar en CSV
-- [ ] Hacer pública una rutina / compartir por enlace (opcional)
-- [ ] Copiar una rutina compartida a mi cuenta (opcional)
+- [x] Exportar todos los datos del usuario en JSON
+- [x] Exportar en CSV
+- [x] Hacer pública una rutina / compartir por enlace (prueba manual en `qa-pendiente.md`)
+- [x] Copiar una rutina compartida a mi cuenta (prueba manual en `qa-pendiente.md`)
